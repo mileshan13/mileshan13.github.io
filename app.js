@@ -643,9 +643,124 @@
     if (e.key === "ArrowLeft") goToPage(state.page - 1);
   });
 
-  // Initial render + Apple-style vertical scroll storytelling & cover parallax
+  // ---------- Nanfu-inspired Cinematic Opening Sequence ----------
+  function runCinematicIntro() {
+    const intro = document.getElementById("cinematicIntro");
+    const canvas = document.getElementById("introCanvas");
+    const barFill = document.getElementById("introBarFill");
+    const pctEl = document.getElementById("introPct");
+    const skipBtn = document.getElementById("introSkipBtn");
+    if (!intro) return;
+
+    if (REDUCED_MOTION) {
+      intro.classList.add("is-done");
+      document.body.classList.remove("intro-active");
+      return;
+    }
+
+    document.body.classList.add("intro-active");
+    let rafId = null;
+    let finished = false;
+
+    // 60fps luminous amber & bamboo-jade particle field on black cinema stage
+    const ctx = canvas ? canvas.getContext("2d") : null;
+    let particles = [];
+    function resizeCanvas() {
+      if (!canvas) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = window.innerWidth * dpr;
+      canvas.height = window.innerHeight * dpr;
+      if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resizeCanvas();
+
+    const palette = ["#f3c474", "#e7a94e", "#6d9667", "#d9436b", "#fff4dc"];
+    for (let i = 0; i < 42; i++) {
+      particles.push({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        r: 1.1 + Math.random() * 2.4,
+        vy: -(0.35 + Math.random() * 0.95),
+        vx: (Math.random() - 0.5) * 0.35,
+        a: 0.25 + Math.random() * 0.65,
+        c: palette[i % palette.length]
+      });
+    }
+
+    const startTime = performance.now();
+    const duration = 1650;
+
+    function finishIntro() {
+      if (finished) return;
+      finished = true;
+      cancelAnimationFrame(rafId);
+      if (barFill) barFill.style.width = "100%";
+      if (pctEl) pctEl.textContent = "100%";
+      intro.classList.add("is-opening");
+      document.body.classList.remove("intro-active");
+      setTimeout(() => {
+        intro.classList.add("is-done");
+      }, 960);
+    }
+
+    function tick(now) {
+      if (finished) return;
+      const elapsed = now - startTime;
+      const t = Math.min(1, elapsed / duration);
+      // Smooth Apple ease-out progress
+      const eased = 1 - Math.pow(1 - t, 3);
+      const pct = Math.round(eased * 100);
+      if (barFill) barFill.style.width = `${pct}%`;
+      if (pctEl) pctEl.textContent = `${String(pct).padStart(2, "0")}%`;
+
+      if (ctx) {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        ctx.clearRect(0, 0, w, h);
+        // Subtle radial spotlight pulse behind emblem
+        const grad = ctx.createRadialGradient(w * 0.5, h * 0.5, 10, w * 0.5, h * 0.5, Math.min(w, h) * 0.44);
+        grad.addColorStop(0, `rgba(231, 169, 78, ${(0.12 * eased).toFixed(3)})`);
+        grad.addColorStop(0.55, `rgba(94, 126, 89, ${(0.05 * eased).toFixed(3)})`);
+        grad.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        particles.forEach((pt) => {
+          pt.x += pt.vx;
+          pt.y += pt.vy;
+          if (pt.y < -10) pt.y = h + 10;
+          if (pt.x < -10) pt.x = w + 10;
+          if (pt.x > w + 10) pt.x = -10;
+          ctx.globalAlpha = pt.a * (0.4 + 0.6 * eased);
+          ctx.fillStyle = pt.c;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+      }
+
+      if (t >= 1) {
+        setTimeout(finishIntro, 180);
+      } else {
+        rafId = requestAnimationFrame(tick);
+      }
+    }
+
+    if (skipBtn) {
+      skipBtn.addEventListener("click", () => {
+        playSoftTapSound();
+        finishIntro();
+      }, { once: true });
+    }
+
+    rafId = requestAnimationFrame(tick);
+  }
+
+  // Initial render + Cinematic Intro + Apple-style vertical scroll storytelling & cover parallax
   renderAll();
   prepareReveals();
   setupScrollStory();
   setupCoverParallax();
+  runCinematicIntro();
 })();
