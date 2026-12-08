@@ -725,11 +725,14 @@
     if (e.key === "ArrowLeft") goToPage(state.page - 1);
   });
 
-  // ---------- Personalized Handwritten Cinematic Opening Sequence ----------
+  // ---------- True Stroke-by-Stroke Handwritten Cinematic Opening ----------
   function runCinematicIntro() {
     const intro = document.getElementById("cinematicIntro");
     const canvas = document.getElementById("introCanvas");
     const skipBtn = document.getElementById("introSkipBtn");
+    const maskGroup = document.getElementById("hwMaskGroup");
+    const penGlow = document.getElementById("hwPenGlow");
+    const starBurst = document.getElementById("hwStarBurst");
     if (!intro) return;
 
     if (REDUCED_MOTION) {
@@ -742,6 +745,61 @@
     let rafId = null;
     let finished = false;
     let autoCloseTimer = null;
+
+    // Build real stroke-by-stroke SVG mask paths from window.HW_STROKES
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const strokeSchedule = [];
+    const hwData = window.HW_STROKES;
+    // Natural human writing windows (ms) for each of the 4 lines:
+    // 0: 你好， | 1: 很高兴认识你 | 2: 韩佳浩. | 3: Miles Han ☆
+    const lineWindows = [
+      { start: 180, end: 820 },
+      { start: 960, end: 2120 },
+      { start: 2260, end: 3060 },
+      { start: 3160, end: 3980 }
+    ];
+
+    if (hwData && Array.isArray(hwData.strokes) && maskGroup) {
+      maskGroup.innerHTML = "";
+      if (starBurst && Array.isArray(hwData.star)) {
+        starBurst.setAttribute("transform", `translate(${hwData.star[0]} ${hwData.star[1]})`);
+      }
+
+      // Group strokes by line 0..3 so each line uses its natural time window
+      const byLine = [[], [], [], []];
+      hwData.strokes.forEach((st) => {
+        const g = Math.min(3, Math.max(0, st.g || 0));
+        byLine[g].push(st);
+      });
+
+      byLine.forEach((lineStrokes, gIdx) => {
+        const win = lineWindows[gIdx];
+        const totalWeight = lineStrokes.reduce((acc, s) => acc + Math.max(s.l, 10), 0) || 1;
+        const winDur = win.end - win.start;
+        let cursor = win.start;
+
+        lineStrokes.forEach((st) => {
+          const pathEl = document.createElementNS(SVG_NS, "path");
+          pathEl.setAttribute("d", st.d);
+          maskGroup.appendChild(pathEl);
+
+          const len = Math.max(pathEl.getTotalLength ? pathEl.getTotalLength() : st.l, 2);
+          pathEl.style.strokeDasharray = `${len + 2} ${len + 4}`;
+          pathEl.style.strokeDashoffset = `${len + 2}`;
+
+          const w = Math.max(st.l, 10);
+          const dur = (w / totalWeight) * winDur;
+          strokeSchedule.push({
+            el: pathEl,
+            len,
+            t0: cursor,
+            t1: cursor + dur,
+            done: false
+          });
+          cursor += dur;
+        });
+      });
+    }
 
     // 60fps luminous amber & bamboo-jade particle field on black cinema stage
     const ctx = canvas ? canvas.getContext("2d") : null;
@@ -769,7 +827,7 @@
     }
 
     const startTime = performance.now();
-    const duration = 3150;
+    const writeEndMs = 4020;
 
     function finishIntro() {
       if (finished) return;
@@ -786,17 +844,44 @@
     function tick(now) {
       if (finished) return;
       const elapsed = now - startTime;
-      const t = Math.min(1, elapsed / duration);
+      const t = Math.min(1, elapsed / writeEndMs);
       const eased = 1 - Math.pow(1 - t, 3);
+
+      // Animate strokes strictly one-by-one and track luminous pen nib
+      let penVisible = false;
+      for (let i = 0; i < strokeSchedule.length; i++) {
+        const s = strokeSchedule[i];
+        if (elapsed >= s.t1) {
+          if (!s.done) {
+            s.el.style.strokeDashoffset = "0";
+            s.done = true;
+          }
+        } else if (elapsed > s.t0) {
+          const p = (elapsed - s.t0) / Math.max(s.t1 - s.t0, 1);
+          const drawn = s.len * p;
+          s.el.style.strokeDashoffset = `${Math.max(0, s.len + 2 - drawn)}`;
+          if (penGlow && s.el.getPointAtLength) {
+            const pt = s.el.getPointAtLength(Math.min(drawn, s.len));
+            penGlow.setAttribute("transform", `translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)})`);
+            penGlow.setAttribute("opacity", "1");
+            penVisible = true;
+          }
+        }
+      }
+      if (penGlow && !penVisible) {
+        penGlow.setAttribute("opacity", "0");
+      }
+      if (starBurst && elapsed >= 3940 && !starBurst.classList.contains("is-lit")) {
+        starBurst.classList.add("is-lit");
+      }
 
       if (ctx) {
         const w = window.innerWidth;
         const h = window.innerHeight;
         ctx.clearRect(0, 0, w, h);
-        // Subtle warm radial spotlight pulse behind handwritten strokes
-        const grad = ctx.createRadialGradient(w * 0.5, h * 0.5, 10, w * 0.5, h * 0.5, Math.min(w, h) * 0.46);
-        grad.addColorStop(0, `rgba(231, 169, 78, ${(0.13 * eased).toFixed(3)})`);
-        grad.addColorStop(0.55, `rgba(94, 126, 89, ${(0.05 * eased).toFixed(3)})`);
+        const grad = ctx.createRadialGradient(w * 0.5, h * 0.5, 10, w * 0.5, h * 0.5, Math.min(w, h) * 0.48);
+        grad.addColorStop(0, `rgba(231, 169, 78, ${(0.12 * eased).toFixed(3)})`);
+        grad.addColorStop(0.55, `rgba(94, 126, 89, ${(0.045 * eased).toFixed(3)})`);
         grad.addColorStop(1, "rgba(0,0,0,0)");
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, w, h);
@@ -816,8 +901,9 @@
         ctx.globalAlpha = 1;
       }
 
-      if (t >= 1) {
-        autoCloseTimer = setTimeout(finishIntro, 240);
+      if (elapsed >= writeEndMs) {
+        if (penGlow) penGlow.setAttribute("opacity", "0");
+        autoCloseTimer = setTimeout(finishIntro, 520);
       } else {
         rafId = requestAnimationFrame(tick);
       }
