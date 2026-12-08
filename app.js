@@ -750,13 +750,13 @@
     const SVG_NS = "http://www.w3.org/2000/svg";
     const strokeSchedule = [];
     const hwData = window.HW_STROKES;
-    // Natural human writing windows (ms) for each of the 4 lines:
+    // Medium-paced natural human writing windows (ms) for each of the 4 lines:
     // 0: 你好， | 1: 很高兴认识你 | 2: 韩佳浩. | 3: Miles Han ☆
     const lineWindows = [
-      { start: 180, end: 820 },
-      { start: 960, end: 2120 },
-      { start: 2260, end: 3060 },
-      { start: 3160, end: 3980 }
+      { start: 220, end: 1320 },
+      { start: 1560, end: 3760 },
+      { start: 4000, end: 5260 },
+      { start: 5420, end: 6680 }
     ];
 
     if (hwData && Array.isArray(hwData.strokes) && maskGroup) {
@@ -827,7 +827,7 @@
     }
 
     const startTime = performance.now();
-    const writeEndMs = 4020;
+    const writeEndMs = 6720;
 
     function finishIntro() {
       if (finished) return;
@@ -871,7 +871,7 @@
       if (penGlow && !penVisible) {
         penGlow.setAttribute("opacity", "0");
       }
-      if (starBurst && elapsed >= 3940 && !starBurst.classList.contains("is-lit")) {
+      if (starBurst && elapsed >= 6620 && !starBurst.classList.contains("is-lit")) {
         starBurst.classList.add("is-lit");
       }
 
@@ -903,7 +903,7 @@
 
       if (elapsed >= writeEndMs) {
         if (penGlow) penGlow.setAttribute("opacity", "0");
-        autoCloseTimer = setTimeout(finishIntro, 520);
+        autoCloseTimer = setTimeout(finishIntro, 680);
       } else {
         rafId = requestAnimationFrame(tick);
       }
