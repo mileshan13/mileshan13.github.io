@@ -93,82 +93,46 @@
     toastTimer = setTimeout(() => el.classList.remove("is-show"), 2100);
   }
 
-  // ---------- Navigation & True 3D Physical Book Page Flip ----------
-  let flipCleanupTimer = null;
+  // ---------- Navigation & Apple-style Motion (crossfade + depth + staggered reveal) ----------
+  const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const REVEAL_SELECTOR = [
+    ".hero-eyebrow", ".hero-title", ".hero-subline", ".hero-roles", ".hero-hint", ".room-hotspot",
+    ".spread-header > *", ".book-spine-btn", ".book-reader-card", ".dossier-tab", ".dossier-card",
+    ".stat-box", ".project-card", ".scene-char", ".scene-sticker", ".scene-caption",
+    ".back-inner > *", ".mobile-id-card"
+  ].join(",");
+  let leaveTimer = null;
 
-  function clonePageForFlip(pageEl) {
-    const clone = pageEl.cloneNode(true);
-    clone.classList.add("is-active");
-    clone.removeAttribute("id");
-    clone.querySelectorAll("[id]").forEach((node) => node.removeAttribute("id"));
-    return clone;
-  }
-
-  function clearFlipStage() {
-    const stage = document.getElementById("flipStage");
-    if (stage) stage.innerHTML = "";
-    clearTimeout(flipCleanupTimer);
-    flipCleanupTimer = null;
-    state.isTurning = false;
-  }
-
-  function run3DBookFlip(fromEl, toEl, direction) {
-    const stage = document.getElementById("flipStage");
-    if (!stage || window.matchMedia("(max-width: 900px)").matches || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  function revealPage(pageEl) {
+    if (!pageEl) return;
+    const items = pageEl.querySelectorAll(REVEAL_SELECTOR);
+    if (REDUCED_MOTION) {
+      pageEl.classList.add("is-revealed");
       return;
     }
+    pageEl.classList.add("reveal-reset");
+    pageEl.classList.remove("is-revealed");
+    items.forEach((el, i) => {
+      el.classList.add("reveal-item");
+      el.style.setProperty("--d", `${70 + Math.min(i, 12) * 52}ms`);
+    });
+    void pageEl.offsetWidth;
+    pageEl.classList.remove("reveal-reset");
+    requestAnimationFrame(() => requestAnimationFrame(() => pageEl.classList.add("is-revealed")));
+  }
 
-    clearFlipStage();
-    state.isTurning = true;
-
-    const isNext = direction === "next";
-
-    // 1) Stationary half of the outgoing page (covered once the turning leaf lands)
-    const staticHalf = document.createElement("div");
-    staticHalf.className = `flip-static-half ${isNext ? "half-left" : "half-right"}`;
-    const staticWrap = document.createElement("div");
-    staticWrap.className = `flip-page-clone ${isNext ? "show-left" : "show-right"}`;
-    staticWrap.appendChild(clonePageForFlip(fromEl));
-    staticHalf.appendChild(staticWrap);
-
-    // 2) Soft cast shadow falling onto the newly revealed half underneath
-    const underShadow = document.createElement("div");
-    underShadow.className = `flip-under-shadow ${isNext ? "half-right" : "half-left"}`;
-
-    // 3) 3D Turning Page Leaf pivoting cleanly on the center spine
-    const leaf = document.createElement("div");
-    leaf.className = `flip-leaf ${isNext ? "dir-next" : "dir-prev"}`;
-
-    const frontFace = document.createElement("div");
-    frontFace.className = "flip-face flip-face-front";
-    const frontWrap = document.createElement("div");
-    frontWrap.className = `flip-page-clone ${isNext ? "show-right" : "show-left"}`;
-    frontWrap.appendChild(clonePageForFlip(fromEl));
-    const frontShade = document.createElement("div");
-    frontShade.className = "flip-shade";
-    frontFace.appendChild(frontWrap);
-    frontFace.appendChild(frontShade);
-
-    const backFace = document.createElement("div");
-    backFace.className = "flip-face flip-face-back";
-    const backWrap = document.createElement("div");
-    backWrap.className = `flip-page-clone ${isNext ? "show-left" : "show-right"}`;
-    backWrap.appendChild(clonePageForFlip(toEl));
-    const backShade = document.createElement("div");
-    backShade.className = "flip-shade";
-    backFace.appendChild(backWrap);
-    backFace.appendChild(backShade);
-
-    leaf.appendChild(frontFace);
-    leaf.appendChild(backFace);
-
-    stage.appendChild(underShadow);
-    stage.appendChild(staticHalf);
-    stage.appendChild(leaf);
-
-    flipCleanupTimer = setTimeout(() => {
-      clearFlipStage();
-    }, 700);
+  function setupCoverParallax() {
+    const scene = document.querySelector(".cover-scene");
+    if (!scene || REDUCED_MOTION || !window.matchMedia("(hover: hover)").matches) return;
+    scene.addEventListener("pointermove", (e) => {
+      const r = scene.getBoundingClientRect();
+      scene.style.setProperty("--px", (((e.clientX - r.left) / r.width) - 0.5) * 2);
+      scene.style.setProperty("--py", (((e.clientY - r.top) / r.height) - 0.5) * 2);
+    });
+    scene.addEventListener("pointerleave", () => {
+      scene.style.setProperty("--px", 0);
+      scene.style.setProperty("--py", 0);
+    });
   }
 
   function goToPage(nextPage, withAnim = true) {
@@ -180,11 +144,16 @@
     const toEl = pages[target];
     const direction = target >= state.page ? "next" : "prev";
 
-    if (withAnim && fromEl && toEl) {
+    clearTimeout(leaveTimer);
+    pages.forEach((sec) => sec.classList.remove("is-leaving", "dir-next", "dir-prev"));
+
+    if (withAnim && fromEl && toEl && !REDUCED_MOTION) {
       playPageFlipSound();
-      run3DBookFlip(fromEl, toEl, direction);
-    } else {
-      clearFlipStage();
+      fromEl.classList.add("is-leaving", direction === "next" ? "dir-next" : "dir-prev");
+      toEl.classList.add(direction === "next" ? "dir-next" : "dir-prev");
+      leaveTimer = setTimeout(() => {
+        fromEl.classList.remove("is-leaving", "dir-next", "dir-prev");
+      }, 480);
     }
 
     state.page = target;
@@ -192,6 +161,7 @@
       sec.classList.toggle("is-active", Number(sec.dataset.page) === target);
     });
 
+    if (toEl) revealPage(toEl);
     updateChromeState();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -610,6 +580,29 @@
     if (e.key === "ArrowLeft") goToPage(state.page - 1);
   });
 
-  // Initial render
+  // Initial render + Apple-style entrance & cover parallax
   renderAll();
+  setupCoverParallax();
+  const initialPage = document.querySelector(".book-page.is-active");
+  if (initialPage) revealPage(initialPage);
+
+  // Subtle horizontal trackpad swipe between chapters
+  let wheelLock = false;
+  document.getElementById("bookFrame").addEventListener(
+    "wheel",
+    (e) => {
+      const modalOpen =
+        !document.getElementById("projectModal").hidden ||
+        !document.getElementById("resumeModal").hidden;
+      if (modalOpen || wheelLock) return;
+      if (Math.abs(e.deltaX) > 42 && Math.abs(e.deltaX) > Math.abs(e.deltaY) * 1.4) {
+        wheelLock = true;
+        goToPage(state.page + (e.deltaX > 0 ? 1 : -1));
+        setTimeout(() => {
+          wheelLock = false;
+        }, 620);
+      }
+    },
+    { passive: true }
+  );
 })();
