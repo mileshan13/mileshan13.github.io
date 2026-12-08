@@ -36,6 +36,7 @@
         </button>
         <button class="resume-pill" id="topResumeBtn" type="button">简历</button>
       </div>
+      <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
     </header>
 
     <!-- Main Book Stage -->
@@ -237,6 +238,11 @@
                 <span id="hsCreateSub">情报 Agent · 提效 87.5%</span>
               </span>
             </button>
+
+            <button class="scroll-cue" data-go-page="1" type="button" id="scrollCue">
+              <span id="scrollCueText">向下滚动探索</span>
+              <span class="scroll-cue-arrow" aria-hidden="true">↓</span>
+            </button>
           </div>
 
           <!-- Mobile Shortcut Identity Cards (visible on narrow screens) -->
@@ -366,15 +372,11 @@
       </div>
     </main>
 
-    <!-- Bottom Book Pagination Bar -->
-    <footer class="bottombar" role="contentinfo">
-      <button class="pager-btn" id="prevBtn" type="button">← <span id="prevLabel">上一页</span></button>
-      <div class="page-indicator">
-        <span id="pageCounter">第 1 / 5 页</span>
-        <div class="page-dots" id="pageDots" aria-label="页码快速跳转"></div>
-      </div>
-      <button class="pager-btn" id="nextBtn" type="button"><span id="nextLabel">下一页</span> →</button>
-    </footer>
+    <!-- Floating Right-Edge Vertical Chapter Indicator -->
+    <aside class="side-nav" id="sideNav" aria-label="章节滚动进度">
+      <div class="side-dots" id="pageDots"></div>
+      <span class="side-counter" id="pageCounter">1 / 5</span>
+    </aside>
   </div>
 
   <!-- Project Breakdown Modal -->

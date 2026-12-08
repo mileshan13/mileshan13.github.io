@@ -93,7 +93,7 @@
     toastTimer = setTimeout(() => el.classList.remove("is-show"), 2100);
   }
 
-  // ---------- Navigation & Apple-style Motion (crossfade + depth + staggered reveal) ----------
+  // ---------- Apple-style Vertical Scroll Storytelling & Motion ----------
   const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const REVEAL_SELECTOR = [
     ".hero-eyebrow", ".hero-title", ".hero-subline", ".hero-roles", ".hero-hint", ".room-hotspot",
@@ -101,24 +101,107 @@
     ".stat-box", ".project-card", ".scene-char", ".scene-sticker", ".scene-caption",
     ".back-inner > *", ".mobile-id-card"
   ].join(",");
-  let leaveTimer = null;
 
-  function revealPage(pageEl) {
-    if (!pageEl) return;
-    const items = pageEl.querySelectorAll(REVEAL_SELECTOR);
-    if (REDUCED_MOTION) {
-      pageEl.classList.add("is-revealed");
-      return;
-    }
-    pageEl.classList.add("reveal-reset");
-    pageEl.classList.remove("is-revealed");
-    items.forEach((el, i) => {
-      el.classList.add("reveal-item");
-      el.style.setProperty("--d", `${70 + Math.min(i, 12) * 52}ms`);
+  function prepareReveals() {
+    document.querySelectorAll(".book-page").forEach((pageEl) => {
+      const items = pageEl.querySelectorAll(REVEAL_SELECTOR);
+      items.forEach((el, i) => {
+        el.classList.add("reveal-item");
+        el.style.setProperty("--d", `${50 + Math.min(i, 10) * 48}ms`);
+      });
+      if (REDUCED_MOTION) {
+        pageEl.classList.add("is-inview", "is-revealed");
+      }
     });
-    void pageEl.offsetWidth;
-    pageEl.classList.remove("reveal-reset");
-    requestAnimationFrame(() => requestAnimationFrame(() => pageEl.classList.add("is-revealed")));
+  }
+
+  function setupScrollStory() {
+    const pages = Array.from(document.querySelectorAll(".book-page"));
+    if (!pages.length) return;
+
+    // Immediately reveal cover page on load
+    pages[0].classList.add("is-inview", "is-revealed");
+
+    // IntersectionObserver for Apple-style scroll entrance & active chapter highlight
+    const revealObs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-inview", "is-revealed");
+          }
+        });
+      },
+      { threshold: 0.16, rootMargin: "0px 0px -6% 0px" }
+    );
+
+    const activeObs = new IntersectionObserver(
+      (entries) => {
+        let best = null;
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && (!best || entry.intersectionRatio > best.intersectionRatio)) {
+            best = entry;
+          }
+        });
+        if (best) {
+          const idx = Number(best.target.dataset.page);
+          if (idx !== state.page) {
+            state.page = idx;
+            updateChromeState();
+          }
+        }
+      },
+      { threshold: [0.3, 0.55, 0.8], rootMargin: "-10% 0px -20% 0px" }
+    );
+
+    pages.forEach((p) => {
+      revealObs.observe(p);
+      activeObs.observe(p);
+    });
+
+    // Smooth rAF scroll-linked progress bar, subtle hero depth scale & character parallax
+    let ticking = false;
+    function onScrollFrame() {
+      ticking = false;
+      const doc = document.documentElement;
+      const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+      const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+      const bar = document.getElementById("scrollProgress");
+      if (bar) bar.style.width = `${(progress * 100).toFixed(2)}%`;
+
+      if (REDUCED_MOTION || window.matchMedia("(max-width: 900px)").matches) return;
+
+      const vh = window.innerHeight;
+      pages.forEach((p, idx) => {
+        const rect = p.getBoundingClientRect();
+        // Normalized position relative to viewport center (-1 above, 0 centered, +1 below)
+        const centerOffset = (rect.top + rect.height / 2 - vh / 2) / vh;
+        if (idx === 0) {
+          // Subtle Apple hero gentle recede as you scroll down
+          const recede = Math.max(0, Math.min(1, -rect.top / (vh * 0.85)));
+          p.style.setProperty("--scroll-scale", (1 - recede * 0.038).toFixed(4));
+        } else {
+          const dist = Math.min(1, Math.abs(centerOffset));
+          p.style.setProperty("--scroll-scale", (1 - dist * 0.022).toFixed(4));
+        }
+        const charEl = p.querySelector(".scene-char");
+        if (charEl) {
+          const shift = Math.max(-20, Math.min(20, centerOffset * 26));
+          charEl.style.setProperty("--char-y", `${shift.toFixed(1)}px`);
+        }
+      });
+    }
+
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(onScrollFrame);
+        }
+      },
+      { passive: true }
+    );
+    onScrollFrame();
   }
 
   function setupCoverParallax() {
@@ -135,48 +218,30 @@
     });
   }
 
-  function goToPage(nextPage, withAnim = true) {
+  function goToPage(nextPage, withSound = true) {
     const target = Math.max(0, Math.min(TOTAL_PAGES - 1, nextPage));
-    if (target === state.page && withAnim) return;
-
     const pages = document.querySelectorAll(".book-page");
-    const fromEl = pages[state.page];
     const toEl = pages[target];
-    const direction = target >= state.page ? "next" : "prev";
+    if (!toEl) return;
 
-    clearTimeout(leaveTimer);
-    pages.forEach((sec) => sec.classList.remove("is-leaving", "dir-next", "dir-prev"));
-
-    if (withAnim && fromEl && toEl && !REDUCED_MOTION) {
-      playPageFlipSound();
-      fromEl.classList.add("is-leaving", direction === "next" ? "dir-next" : "dir-prev");
-      toEl.classList.add(direction === "next" ? "dir-next" : "dir-prev");
-      leaveTimer = setTimeout(() => {
-        fromEl.classList.remove("is-leaving", "dir-next", "dir-prev");
-      }, 480);
-    }
-
+    if (withSound) playSoftTapSound();
     state.page = target;
-    pages.forEach((sec) => {
-      sec.classList.toggle("is-active", Number(sec.dataset.page) === target);
-    });
-
-    if (toEl) revealPage(toEl);
     updateChromeState();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+
+    const isMobile = window.matchMedia("(max-width: 900px)").matches;
+    toEl.scrollIntoView({
+      behavior: REDUCED_MOTION ? "auto" : "smooth",
+      block: isMobile ? "start" : "center"
+    });
   }
 
   function updateChromeState() {
-    const copy = DATA[state.lang];
     document.querySelectorAll(".nav-link").forEach((btn) => {
       btn.classList.toggle("is-active", Number(btn.dataset.goPage) === state.page);
     });
 
-    const prevBtn = document.getElementById("prevBtn");
-    const nextBtn = document.getElementById("nextBtn");
-    prevBtn.disabled = state.page === 0;
-    nextBtn.disabled = state.page === TOTAL_PAGES - 1;
-    document.getElementById("pageCounter").textContent = copy.nav.pageOf(state.page + 1, TOTAL_PAGES);
+    const counter = document.getElementById("pageCounter");
+    if (counter) counter.textContent = `${state.page + 1} / ${TOTAL_PAGES}`;
 
     document.querySelectorAll(".page-dot").forEach((dot, idx) => {
       dot.classList.toggle("is-active", idx === state.page);
@@ -200,8 +265,8 @@
     document.getElementById("soundLabel").textContent = state.soundEnabled ? copy.nav.soundOn : copy.nav.soundOff;
     document.getElementById("soundBtn").setAttribute("aria-pressed", String(state.soundEnabled));
     document.getElementById("topResumeBtn").textContent = copy.nav.resume;
-    document.getElementById("prevLabel").textContent = copy.nav.prev;
-    document.getElementById("nextLabel").textContent = copy.nav.next;
+    const cueText = document.getElementById("scrollCueText");
+    if (cueText) cueText.textContent = state.lang === "zh" ? "向下滚动探索" : "Scroll to explore";
 
     // Page 1 Cover
     document.getElementById("coverEyebrow").textContent = copy.cover.eyebrow;
@@ -532,8 +597,6 @@
   });
 
   document.getElementById("brandHomeBtn").addEventListener("click", () => goToPage(0));
-  document.getElementById("prevBtn").addEventListener("click", () => goToPage(state.page - 1));
-  document.getElementById("nextBtn").addEventListener("click", () => goToPage(state.page + 1));
 
   document.getElementById("langBtn").addEventListener("click", () => {
     playSoftTapSound();
@@ -580,29 +643,9 @@
     if (e.key === "ArrowLeft") goToPage(state.page - 1);
   });
 
-  // Initial render + Apple-style entrance & cover parallax
+  // Initial render + Apple-style vertical scroll storytelling & cover parallax
   renderAll();
+  prepareReveals();
+  setupScrollStory();
   setupCoverParallax();
-  const initialPage = document.querySelector(".book-page.is-active");
-  if (initialPage) revealPage(initialPage);
-
-  // Subtle horizontal trackpad swipe between chapters
-  let wheelLock = false;
-  document.getElementById("bookFrame").addEventListener(
-    "wheel",
-    (e) => {
-      const modalOpen =
-        !document.getElementById("projectModal").hidden ||
-        !document.getElementById("resumeModal").hidden;
-      if (modalOpen || wheelLock) return;
-      if (Math.abs(e.deltaX) > 42 && Math.abs(e.deltaX) > Math.abs(e.deltaY) * 1.4) {
-        wheelLock = true;
-        goToPage(state.page + (e.deltaX > 0 ? 1 : -1));
-        setTimeout(() => {
-          wheelLock = false;
-        }, 620);
-      }
-    },
-    { passive: true }
-  );
 })();
