@@ -725,12 +725,10 @@
     if (e.key === "ArrowLeft") goToPage(state.page - 1);
   });
 
-  // ---------- Nanfu-inspired Cinematic Opening Sequence ----------
+  // ---------- Personalized Handwritten Cinematic Opening Sequence ----------
   function runCinematicIntro() {
     const intro = document.getElementById("cinematicIntro");
     const canvas = document.getElementById("introCanvas");
-    const barFill = document.getElementById("introBarFill");
-    const pctEl = document.getElementById("introPct");
     const skipBtn = document.getElementById("introSkipBtn");
     if (!intro) return;
 
@@ -743,6 +741,7 @@
     document.body.classList.add("intro-active");
     let rafId = null;
     let finished = false;
+    let autoCloseTimer = null;
 
     // 60fps luminous amber & bamboo-jade particle field on black cinema stage
     const ctx = canvas ? canvas.getContext("2d") : null;
@@ -770,14 +769,13 @@
     }
 
     const startTime = performance.now();
-    const duration = 1650;
+    const duration = 3150;
 
     function finishIntro() {
       if (finished) return;
       finished = true;
+      clearTimeout(autoCloseTimer);
       cancelAnimationFrame(rafId);
-      if (barFill) barFill.style.width = "100%";
-      if (pctEl) pctEl.textContent = "100%";
       intro.classList.add("is-opening");
       document.body.classList.remove("intro-active");
       setTimeout(() => {
@@ -789,19 +787,15 @@
       if (finished) return;
       const elapsed = now - startTime;
       const t = Math.min(1, elapsed / duration);
-      // Smooth Apple ease-out progress
       const eased = 1 - Math.pow(1 - t, 3);
-      const pct = Math.round(eased * 100);
-      if (barFill) barFill.style.width = `${pct}%`;
-      if (pctEl) pctEl.textContent = `${String(pct).padStart(2, "0")}%`;
 
       if (ctx) {
         const w = window.innerWidth;
         const h = window.innerHeight;
         ctx.clearRect(0, 0, w, h);
-        // Subtle radial spotlight pulse behind emblem
-        const grad = ctx.createRadialGradient(w * 0.5, h * 0.5, 10, w * 0.5, h * 0.5, Math.min(w, h) * 0.44);
-        grad.addColorStop(0, `rgba(231, 169, 78, ${(0.12 * eased).toFixed(3)})`);
+        // Subtle warm radial spotlight pulse behind handwritten strokes
+        const grad = ctx.createRadialGradient(w * 0.5, h * 0.5, 10, w * 0.5, h * 0.5, Math.min(w, h) * 0.46);
+        grad.addColorStop(0, `rgba(231, 169, 78, ${(0.13 * eased).toFixed(3)})`);
         grad.addColorStop(0.55, `rgba(94, 126, 89, ${(0.05 * eased).toFixed(3)})`);
         grad.addColorStop(1, "rgba(0,0,0,0)");
         ctx.fillStyle = grad;
@@ -823,7 +817,7 @@
       }
 
       if (t >= 1) {
-        setTimeout(finishIntro, 180);
+        autoCloseTimer = setTimeout(finishIntro, 240);
       } else {
         rafId = requestAnimationFrame(tick);
       }
