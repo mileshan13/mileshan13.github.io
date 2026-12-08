@@ -283,17 +283,17 @@
     document.getElementById("hsCreateTag").textContent = copy.cover.hotspots[2].tag;
     document.getElementById("hsCreateSub").textContent = copy.cover.hotspots[2].desc;
 
-    // Mobile Cover Shortcut Cards
+    // Mobile Cover Shortcut Cards (click to launch proud spotlight intro!)
     const mobList = document.getElementById("mobileIdentityList");
     mobList.innerHTML = copy.cover.hotspots
       .map(
-        (h) => `
-      <button class="mobile-id-card" type="button" data-go-page="${h.page}">
+        (h, idx) => `
+      <button class="mobile-id-card" type="button" data-spotlight="${idx}">
         <div>
           <strong>${h.tag} · ${h.title}</strong>
           <span>${h.desc}</span>
         </div>
-        <span class="mobile-id-arrow">↗</span>
+        <span class="mobile-id-arrow">✦</span>
       </button>`
       )
       .join("");
@@ -469,6 +469,73 @@
       .join("");
   }
 
+  // ---------- Character Keynote Spotlight Modal ----------
+  function animateTrophyNumbers(container) {
+    if (REDUCED_MOTION) return;
+    container.querySelectorAll(".sp-trophy-num").forEach((el) => {
+      const raw = el.dataset.raw || el.textContent;
+      const match = raw.match(/^([+]?)(\d+(?:\.\d+)?)(.*)$/);
+      if (!match) return;
+      const prefix = match[1];
+      const target = parseFloat(match[2]);
+      const suffix = match[3];
+      const decimals = match[2].includes(".") ? match[2].split(".")[1].length : 0;
+      const start = performance.now();
+      const dur = 760;
+      function step(now) {
+        const t = Math.min(1, (now - start) / dur);
+        const eased = 1 - Math.pow(1 - t, 3);
+        el.textContent = `${prefix}${(target * eased).toFixed(decimals)}${suffix}`;
+        if (t < 1) requestAnimationFrame(step);
+        else el.textContent = raw;
+      }
+      requestAnimationFrame(step);
+    });
+  }
+
+  function openCharacterSpotlight(idx) {
+    playSoftTapSound();
+    const list = DATA[state.lang].cover.spotlights;
+    const item = list[idx % list.length];
+    const nextIdx = (idx + 1) % list.length;
+
+    const stage = document.getElementById("spotlightStage");
+    stage.style.setProperty("--sp-accent", item.accent);
+
+    const body = document.getElementById("spotlightBody");
+    body.innerHTML = `
+      <div class="sp-visual">
+        <div class="sp-halo" aria-hidden="true"></div>
+        <img class="sp-char" src="${item.charImg}" alt="${item.kicker}">
+        <img class="sp-sticker" src="${item.stickerImg}" alt="sticker">
+      </div>
+      <div class="sp-copy">
+        <span class="sp-kicker">${item.kicker}</span>
+        <h3 class="sp-headline" id="spHeadline">${item.headline}</h3>
+        <p class="sp-quote">${item.quote}</p>
+        <div class="sp-trophies">
+          ${item.trophies
+            .map(
+              (t, i) => `
+            <div class="sp-trophy" style="--td:${100 + i * 90}ms">
+              <span class="sp-trophy-num" data-raw="${t.num}">${t.num}</span>
+              <span class="sp-trophy-lbl">${t.label}</span>
+            </div>`
+            )
+            .join("")}
+        </div>
+        <p class="sp-story">${item.story}</p>
+        <div class="sp-actions">
+          <button class="sp-btn-primary" type="button" data-spotlight-go="${item.page}">${item.goBtn}</button>
+          <button class="sp-btn-next" type="button" data-spotlight="${nextIdx}">${item.nextBtn}</button>
+        </div>
+      </div>
+    `;
+
+    document.getElementById("spotlightModal").hidden = false;
+    animateTrophyNumbers(body);
+  }
+
   function openProjectModal(idx) {
     playSoftTapSound();
     const copy = DATA[state.lang];
@@ -556,6 +623,19 @@
 
   // ---------- Event Bindings ----------
   document.addEventListener("click", (e) => {
+    const spGoBtn = e.target.closest("[data-spotlight-go]");
+    if (spGoBtn) {
+      closeModal("spotlightModal");
+      goToPage(Number(spGoBtn.dataset.spotlightGo));
+      return;
+    }
+
+    const spBtn = e.target.closest("[data-spotlight]");
+    if (spBtn) {
+      openCharacterSpotlight(Number(spBtn.dataset.spotlight));
+      return;
+    }
+
     const goBtn = e.target.closest("[data-go-page]");
     if (goBtn) {
       goToPage(Number(goBtn.dataset.goPage));
@@ -631,9 +711,11 @@
 
   document.addEventListener("keydown", (e) => {
     const modalOpen =
+      !document.getElementById("spotlightModal").hidden ||
       !document.getElementById("projectModal").hidden ||
       !document.getElementById("resumeModal").hidden;
     if (e.key === "Escape") {
+      closeModal("spotlightModal");
       closeModal("projectModal");
       closeModal("resumeModal");
       return;

@@ -47,7 +47,63 @@ window.PORTFOLIO_DATA = {
           desc: "情报监测 Agent（1h→5m）· 挑战杯提效 87.5%"
         }
       ],
-      deskCardLabel: "点击翻开实践档案"
+      deskCardLabel: "点击翻开实践档案",
+      spotlights: [
+        {
+          id: "learn",
+          page: 1,
+          charImg: "assets/ip-learn.png",
+          stickerImg: "assets/sticker-eureka.png",
+          accent: "#e7a94e",
+          kicker: "PROUD CHAPTER 01 · 学业与荣誉高光",
+          headline: "从四川广安出发，在双一流南邮把商科与 AI 跑成复利。",
+          quote: "“我不只拿奖，我更擅长把复杂问题拆成可落地的系统，让效率和结果自己说话。”",
+          story: "带着家乡四川广安的踏实韧劲，我在南京邮电大学（双一流）系统打磨工商管理与统计学底座，同时在“挑战杯”新一代信息技术赛道拿下了省级三等奖——对接纯文科团队完成底层数据流重构，把 AI 推送命中率实测拉升 31%，单份长文本处理从 15 分钟极速压到 1.9 分钟。",
+          trophies: [
+            { num: "87.5%", label: "挑战杯单份处理提效" },
+            { num: "+31%", label: "AI 推送实测命中率" },
+            { num: "省三等奖", label: "中国国际大学生挑战杯" }
+          ],
+          goBtn: "展开完整学习书架 ↓",
+          nextBtn: "认识下一位我 →"
+        },
+        {
+          id: "work",
+          page: 2,
+          charImg: "assets/ip-signature.png",
+          stickerImg: "assets/sticker-thumbsup.png",
+          accent: "#5e7e59",
+          kicker: "PROUD CHAPTER 02 · 实战与增长战绩",
+          headline: "给一个目标，我就能把从引流到转化的闭环跑成全国前五。",
+          quote: "“真正的底气不是喊口号，而是每一次落地都交出经得起检验的真实数字。”",
+          story: "在中兴捧月全球精英挑战赛校内推广中，我用一个月打通线下高频设摊到社群答疑组队的完整链路，沉淀 700+ 官方群成员、促成 600+ 人参赛，以 85%+ 转化率冲进全国前五；在北辰青年 AI 实习摘得“最佳搭档奖”，并独立统筹华硕 ROG 南京校区 40 人 40 套作品的众测闭环。",
+          trophies: [
+            { num: "全国前五", label: "中兴校内推广战绩" },
+            { num: "85%+", label: "700+ 社群报名转化率" },
+            { num: "最佳搭档", label: "北辰青年 AI 实战荣誉" }
+          ],
+          goBtn: "翻开完整实践档案袋 ↓",
+          nextBtn: "认识下一位我 →"
+        },
+        {
+          id: "create",
+          page: 3,
+          charImg: "assets/ip-explore.png",
+          stickerImg: "assets/sticker-peace.png",
+          accent: "#d9436b",
+          kicker: "PROUD CHAPTER 03 · AI 构建者宣言",
+          headline: "用 Agentic Workflow，把一小时的重复劳动压缩成五分钟。",
+          quote: "“当别人还在手动检索资讯、套模板简历时，我已经用 AI 为自己造出了一套自动化引擎。”",
+          story: "我熟练驾驭 Codex、Claude Code 与 DeepSeek Harness，独立搭建了“自动化行业情报监测与推送系统”——Python 抓取 + 大模型去重打分 + 飞书每日晨报自动触达，把日常情报搜集从 1 小时压缩到 5 分钟；眼前这座拥有专属三皮肤 IP 的个人网站，也是我用 Vibe Coding 亲手打磨的数字名片。",
+          trophies: [
+            { num: "12×", label: "情报搜集提效（1h→5m）" },
+            { num: "3 套皮肤", label: "原创小毛寸个人 IP 资产" },
+            { num: "4 项实战", label: "AI 工作流全链路落地" }
+          ],
+          goBtn: "进入完整 AI 构建画廊 ↓",
+          nextBtn: "回到第一位我 →"
+        }
+      ]
     },
     learn: {
       eyebrow: "Learning archive",
@@ -328,7 +384,63 @@ window.PORTFOLIO_DATA = {
           desc: "Industry Intel Agent (1h→5m) · +87.5% Processing Speedup"
         }
       ],
-      deskCardLabel: "Open Practice Dossier"
+      deskCardLabel: "Open Practice Dossier",
+      spotlights: [
+        {
+          id: "learn",
+          page: 1,
+          charImg: "assets/ip-learn.png",
+          stickerImg: "assets/sticker-eureka.png",
+          accent: "#e7a94e",
+          kicker: "PROUD CHAPTER 01 · HONORS & ROOTS",
+          headline: "From Guang'an, Sichuan to NJUPT — turning business rigor and AI into compounding advantage.",
+          quote: "“I don't just collect awards; I turn messy problems into fast, measurable systems that speak for themselves.”",
+          story: "Grounded in the grit of my hometown Guang'an and trained in Business Administration & Statistics at Double First-Class NJUPT, I earned a Provincial 3rd Prize in the Challenge Cup Next-Gen IT track — translating humanities workflows into clean data pipelines that lifted AI hit rate by 31% and cut processing time from 15 minutes to 1.9 minutes.",
+          trophies: [
+            { num: "87.5%", label: "Challenge Cup Speedup" },
+            { num: "+31%", label: "AI Recommendation Lift" },
+            { num: "3rd Prize", label: "Provincial Challenge Cup" }
+          ],
+          goBtn: "Explore Learning Bookshelf ↓",
+          nextBtn: "Meet the Next Me →"
+        },
+        {
+          id: "work",
+          page: 2,
+          charImg: "assets/ip-signature.png",
+          stickerImg: "assets/sticker-thumbsup.png",
+          accent: "#5e7e59",
+          kicker: "PROUD CHAPTER 02 · FIELD EXECUTION",
+          headline: "Give me a clear target, and I'll engineer a Top-5 nationwide growth funnel.",
+          quote: "“Real confidence comes from shipping measurable outcomes — every single campaign, every single time.”",
+          story: "During the ZTE Global Challenge campus campaign, I closed the full offline-to-community funnel in one month: 700+ official group members, 600+ verified registrants, 85%+ conversion, and a Top-5 national ranking. I also earned Best Partner Award at Beichen Youth's AI internship and led 40 student testers for ASUS ROG in Nanjing.",
+          trophies: [
+            { num: "TOP 5", label: "National ZTE Outreach" },
+            { num: "85%+", label: "700+ Group Conversion" },
+            { num: "Best Partner", label: "Beichen Youth AI Intern" }
+          ],
+          goBtn: "Open Practice Dossier ↓",
+          nextBtn: "Meet the Next Me →"
+        },
+        {
+          id: "create",
+          page: 3,
+          charImg: "assets/ip-explore.png",
+          stickerImg: "assets/sticker-peace.png",
+          accent: "#d9436b",
+          kicker: "PROUD CHAPTER 03 · AI BUILDER",
+          headline: "With Agentic Workflows, I compress an hour of manual research into five minutes.",
+          quote: "“While others scan feeds by hand, I build autonomous agents and bespoke digital experiences that work around the clock.”",
+          story: "Fluent in Codex, Claude Code, and DeepSeek Harness, I independently built an automated Industry Intel Agent combining Python scrapers, LLM relevance scoring, and scheduled Feishu morning briefs — cutting daily research from 1 hour to 5 minutes. Even this 3-skin illustrated portfolio is a live showcase of my Vibe Coding craft.",
+          trophies: [
+            { num: "12×", label: "Faster Daily Intel (1h→5m)" },
+            { num: "3 Skins", label: "Bespoke Chibi IP System" },
+            { num: "100%", label: "End-to-End Vibe Coding" }
+          ],
+          goBtn: "Enter Building Gallery ↓",
+          nextBtn: "Back to First Me →"
+        }
+      ]
     },
     learn: {
       eyebrow: "Learning archive",

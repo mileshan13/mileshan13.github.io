@@ -241,7 +241,7 @@
             </div>
 
             <!-- Interactive Character Hotspots inside the Studio Room -->
-            <button class="room-hotspot hotspot-learn" data-go-page="1" type="button" aria-label="前往学习书架">
+            <button class="room-hotspot hotspot-learn" data-spotlight="0" type="button" aria-label="点击听学习态韩佳浩自我介绍">
               <img class="hotspot-char" src="assets/ip-learn.png" alt="学习态韩佳浩">
               <span class="hotspot-pill">
                 <strong id="hsLearnTag">LEARN · 学习</strong>
@@ -249,7 +249,7 @@
               </span>
             </button>
 
-            <button class="room-hotspot hotspot-work" data-go-page="2" type="button" aria-label="前往实践档案袋">
+            <button class="room-hotspot hotspot-work" data-spotlight="1" type="button" aria-label="点击听实践态韩佳浩自我介绍">
               <img class="hotspot-char" src="assets/ip-signature.png" alt="新中式招牌态韩佳浩">
               <span class="glow-desk-card">
                 <span class="glow-card-icon">✦</span>
@@ -261,7 +261,7 @@
               </span>
             </button>
 
-            <button class="room-hotspot hotspot-create" data-go-page="3" type="button" aria-label="前往AI构建画廊">
+            <button class="room-hotspot hotspot-create" data-spotlight="2" type="button" aria-label="点击听探索态韩佳浩自我介绍">
               <img class="hotspot-char" src="assets/ip-explore.png" alt="探索态韩佳浩">
               <span class="hotspot-pill">
                 <strong id="hsCreateTag">CREATE · 构建</strong>
@@ -407,6 +407,14 @@
       <div class="side-dots" id="pageDots"></div>
       <span class="side-counter" id="pageCounter">1 / 5</span>
     </aside>
+  </div>
+
+  <!-- Character Keynote Spotlight Modal -->
+  <div class="modal-backdrop spotlight-backdrop" id="spotlightModal" hidden role="dialog" aria-modal="true" aria-labelledby="spHeadline">
+    <div class="spotlight-stage" id="spotlightStage">
+      <button class="spotlight-close" data-close-modal="spotlightModal" type="button" aria-label="关闭">×</button>
+      <div class="spotlight-grid" id="spotlightBody"></div>
+    </div>
   </div>
 
   <!-- Project Breakdown Modal -->
