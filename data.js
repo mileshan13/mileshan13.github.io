@@ -1,5 +1,7 @@
 window.PORTFOLIO_DATA = {
   email: "mileshan13@gmail.com",
+  vinylPosterAsset: "assets/dt-vinyl-poster-5pick.jpg",
+  vinylCharAsset: "assets/ip-sit-dt-vinyl.png",
   zh: {
     siteTitle: "韩佳浩 · 个人互动插画书",
     brandName: "韩佳浩",
@@ -9,6 +11,7 @@ window.PORTFOLIO_DATA = {
       learn: "学习",
       work: "实践",
       create: "构建",
+      music: "黑胶角",
       back: "封底",
       resume: "简历",
       langToggle: "EN",
@@ -303,7 +306,7 @@ window.PORTFOLIO_DATA = {
           period: "2026.12",
           theme: "amber",
           title: "「韩佳浩」互动插画书个人履历站",
-          metric: "一头三皮肤 · 5 页",
+          metric: "一头三皮肤 · 6 页",
           brief: "以“不同身份的我”为叙事主线，结合专属 Q 版手绘水彩 IP 与实体书翻页交互打造的个人网站。",
           problem: "传统黑白文字简历难以立体呈现商科背景、运营执行力与 AI 工程实践的复合个性。",
           solution: [
@@ -313,6 +316,88 @@ window.PORTFOLIO_DATA = {
           ],
           result: "将静态一页纸简历升级为可翻阅、可互动、令人过目不忘的个人品牌数字名片。",
           tags: ["Vibe Coding", "IP 视觉资产", "中英双语", "交互设计"]
+        }
+      ]
+    },
+    vinyl: {
+      eyebrow: "DT VINYL CORNER · 陶喆黑胶角",
+      title: "DT 黑胶角",
+      hint: "悬停或点击海报中的 5 张专辑封面，抽出实体黑胶查看年份与精选曲目（再次点击可收回）",
+      posterAlt: "韩佳浩大字坐地与 5 张陶喆实体黑胶专辑海报",
+      ariaOrbit: "陶喆 5 张精选实体黑胶专辑",
+      drawnBadge: "已抽出黑胶",
+      previewBadge: "悬停预览",
+      tracksLabel: "精选曲目",
+      retractBtn: "收回黑胶",
+      idleBadge: "FIVE PICKS · 1997–2005",
+      idleTitle: "挑出来摆在身边的 5 张陶喆",
+      idleDesc: "点击或悬停海报里的任意一张专辑封面，即可抽出实体黑胶，查看发行年份与精选曲目；再次点击即可收回。",
+      idleTip: "支持 5 张专辑逐张抽碟 · 复用全站轻音效开关",
+      albums: [
+        {
+          id: "dt-01",
+          shortTitle: "陶喆",
+          img: "assets/albums/dt-01.jpg",
+          year: "1997",
+          releaseDate: "1997.12.06",
+          type: "首张同名录音室专辑",
+          title: "陶喆 David Tao",
+          accent: "#2d5ca8",
+          note: "1997 年 12 月发行，第 9 届金曲奖最佳新人奖与最佳唱片制作人奖作品。",
+          tracks: ["飞机场的10:30", "爱，很简单", "沙滩", "流沙", "望春风"],
+          slot: { left: 36.625, top: 3.646, width: 26.708, height: 22.188, dir: "right", tilt: -3 }
+        },
+        {
+          id: "dt-02",
+          shortTitle: "I'm OK",
+          img: "assets/albums/dt-02.jpg",
+          year: "1999",
+          releaseDate: "1999.12.10",
+          type: "第二张录音室专辑",
+          title: "I'm OK",
+          accent: "#d6a61e",
+          note: "1999 年 12 月发行，融合 R&B、摇滚与民谣色彩，获第 11 届金曲奖最佳唱片制作人奖。",
+          tracks: ["找自己", "小镇姑娘", "普通朋友", "天天", "夜来香"],
+          slot: { left: 2.917, top: 17.708, width: 26.958, height: 22.812, dir: "right", tilt: 4 }
+        },
+        {
+          id: "dt-04",
+          shortTitle: "黑色柳丁",
+          img: "assets/albums/dt-04.jpg",
+          year: "2002",
+          releaseDate: "2002.08.09",
+          type: "第三张录音室专辑",
+          title: "黑色柳丁 Black Tangerine",
+          accent: "#d97719",
+          note: "2002 年 8 月发行，结合摇滚张力与抒情旋律的第三张个人录音室专辑。",
+          tracks: ["黑色柳丁", "Melody", "月亮代表谁的心", "讨厌红楼梦", "二十二"],
+          slot: { left: 70.125, top: 17.708, width: 26.958, height: 22.812, dir: "left", tilt: -4 }
+        },
+        {
+          id: "dt-06",
+          shortTitle: "Soul Power",
+          img: "assets/albums/dt-06.jpg",
+          year: "2003",
+          releaseDate: "2003.12.20",
+          type: "现场原音专辑（2CD）",
+          title: "Soul Power 现场原音专辑",
+          accent: "#9e7442",
+          note: "2003 年 12 月发行，收录同年 8 月香港红磡体育馆 Soul Power 巡回演唱会实况。",
+          tracks: ["找自己 (Live)", "飞机场的10:30 (Live)", "寂寞的季节 (Live)", "普通朋友 (Live)", "爱，很简单 (Live)"],
+          slot: { left: 71.792, top: 55.208, width: 26.958, height: 22.812, dir: "left", tilt: 4 }
+        },
+        {
+          id: "dt-07",
+          shortTitle: "太平盛世",
+          img: "assets/albums/dt-07.jpg",
+          year: "2005",
+          releaseDate: "2005.01.21",
+          type: "第四张录音室专辑",
+          title: "太平盛世 The Great Leap",
+          accent: "#b8442a",
+          note: "2005 年 1 月发行，荣获第 17 届金曲奖最佳国语流行音乐演唱唱片奖。",
+          tracks: ["就是爱你", "爱我还是他", "Susan说", "孙子兵法", "鬼"],
+          slot: { left: 1.25, top: 55.208, width: 26.958, height: 22.812, dir: "right", tilt: -4 }
         }
       ]
     },
@@ -346,6 +431,7 @@ window.PORTFOLIO_DATA = {
       learn: "LEARN",
       work: "WORK",
       create: "CREATE",
+      music: "DT VINYL",
       back: "Back",
       resume: "Resume",
       langToggle: "中文",
@@ -640,7 +726,7 @@ window.PORTFOLIO_DATA = {
           period: "2026.12",
           theme: "amber",
           title: "Miles Han Interactive Storybook Portfolio",
-          metric: "3-Skin IP · 5-Page Flip Book",
+          metric: "3-Skin IP · 6-Page Book",
           brief: "A living illustrated book uniting a bespoke buzzcut watercolor chibi IP with tactile book metaphors.",
           problem: "A static black-and-white resume rarely communicates the energy of combining business execution with AI building.",
           solution: [
@@ -650,6 +736,88 @@ window.PORTFOLIO_DATA = {
           ],
           result: "Transformed a traditional resume into a memorable, interactive digital calling card.",
           tags: ["Vibe Coding", "Character IP", "Bilingual UI", "Interactive Design"]
+        }
+      ]
+    },
+    vinyl: {
+      eyebrow: "DT VINYL CORNER · MUSIC & PASSION",
+      title: "DT Vinyl Corner",
+      hint: "Hover or click any of the 5 albums on the poster to pull out the vinyl and view its year & featured tracks (click again to retract)",
+      posterAlt: "Miles Han sitting among five selected David Tao vinyl records poster",
+      ariaOrbit: "Five selected David Tao vinyl albums",
+      drawnBadge: "VINYL DRAWN",
+      previewBadge: "PREVIEW",
+      tracksLabel: "Featured Tracks",
+      retractBtn: "Retract vinyl",
+      idleBadge: "FIVE PICKS · 1997–2005",
+      idleTitle: "Five David Tao Records Kept Close",
+      idleDesc: "Hover or click any album sleeve on the poster to slide out the vinyl record and browse its release year and featured tracks. Click again to retract.",
+      idleTip: "All 5 sleeves interactive · Linked with site sound toggle",
+      albums: [
+        {
+          id: "dt-01",
+          shortTitle: "David Tao",
+          img: "assets/albums/dt-01.jpg",
+          year: "1997",
+          releaseDate: "1997.12.06",
+          type: "Debut Studio Album",
+          title: "David Tao (陶喆)",
+          accent: "#2d5ca8",
+          note: "Released December 1997; winner of Best New Artist and Best Album Producer at the 9th Golden Melody Awards.",
+          tracks: ["Airport in 10:30 (飞机场的10:30)", "I Love You (爱，很简单)", "Blue Moon (沙滩)", "Everything's Gone (流沙)", "Spring Wind (望春风)"],
+          slot: { left: 36.625, top: 3.646, width: 26.708, height: 22.188, dir: "right", tilt: -3 }
+        },
+        {
+          id: "dt-02",
+          shortTitle: "I'm OK",
+          img: "assets/albums/dt-02.jpg",
+          year: "1999",
+          releaseDate: "1999.12.10",
+          type: "2nd Studio Album",
+          title: "I'm OK",
+          accent: "#d6a61e",
+          note: "Released December 1999; blends R&B, rock, and folk elements, winning Best Album Producer at the 11th Golden Melody Awards.",
+          tracks: ["Rain (找自己)", "Small Town Girl (小镇姑娘)", "Regular Friends (普通朋友)", "Close to You (天天)", "Tuberose (夜来香)"],
+          slot: { left: 2.917, top: 17.708, width: 26.958, height: 22.812, dir: "right", tilt: 4 }
+        },
+        {
+          id: "dt-04",
+          shortTitle: "Black Tangerine",
+          img: "assets/albums/dt-04.jpg",
+          year: "2002",
+          releaseDate: "2002.08.09",
+          type: "3rd Studio Album",
+          title: "Black Tangerine (黑色柳丁)",
+          accent: "#d97719",
+          note: "Released August 2002; David Tao's third studio album balancing rock intensity with signature R&B ballads.",
+          tracks: ["Black Tangerine (黑色柳丁)", "Melody", "Moon Over My Heart (月亮代表谁的心)", "Let's Fall in Love (讨厌红楼梦)", "22 (二十二)"],
+          slot: { left: 70.125, top: 17.708, width: 26.958, height: 22.812, dir: "left", tilt: -4 }
+        },
+        {
+          id: "dt-06",
+          shortTitle: "Soul Power",
+          img: "assets/albums/dt-06.jpg",
+          year: "2003",
+          releaseDate: "2003.12.20",
+          type: "Live Concert Album (2CD)",
+          title: "Soul Power Live",
+          accent: "#9e7442",
+          note: "Released December 2003; recorded live at the Hong Kong Coliseum during the August 2003 Soul Power Tour.",
+          tracks: ["Rain (Live)", "Airport in 10:30 (Live)", "Season of Loneliness (Live)", "Regular Friends (Live)", "I Love You (Live)"],
+          slot: { left: 71.792, top: 55.208, width: 26.958, height: 22.812, dir: "left", tilt: 4 }
+        },
+        {
+          id: "dt-07",
+          shortTitle: "The Great Leap",
+          img: "assets/albums/dt-07.jpg",
+          year: "2005",
+          releaseDate: "2005.01.21",
+          type: "4th Studio Album",
+          title: "The Great Leap (太平盛世)",
+          accent: "#b8442a",
+          note: "Released January 2005; winner of Best Mandarin Album at the 17th Golden Melody Awards.",
+          tracks: ["Love Can (就是爱你)", "Who Do You Love? (爱我还是他)", "Susan Said (Susan说)", "The Art of War (孙子兵法)", "Ghost (鬼)"],
+          slot: { left: 1.25, top: 55.208, width: 26.958, height: 22.812, dir: "right", tilt: -4 }
         }
       ]
     },

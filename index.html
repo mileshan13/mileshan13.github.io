@@ -11,13 +11,26 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <!-- Pure Minimal Handwritten Cinematic Opening -->
-  <div class="cinematic-intro" id="cinematicIntro" aria-label="开场手写动效">
+  <!-- Pure Minimal Handwritten + Poster Cinematic Opening -->
+  <div class="cinematic-intro" id="cinematicIntro" aria-label="开场海报与手写动效">
     <div class="intro-curtain intro-curtain-top" aria-hidden="true"></div>
     <div class="intro-curtain intro-curtain-bottom" aria-hidden="true"></div>
 
     <div class="intro-center hw-stage">
-      <div class="hw-letter-wrap">
+      <div class="intro-poster-wrap" id="introPosterWrap">
+        <img
+          class="intro-poster-img"
+          id="introPosterImg"
+          src="assets/dt-vinyl-poster-5pick-dark.png"
+          alt="韩佳浩大字坐地与 5 张陶喆实体黑胶专辑海报"
+          width="2400"
+          height="1500"
+          decoding="sync"
+          fetchpriority="high"
+        >
+      </div>
+
+      <div class="hw-letter-wrap" id="hwLetterWrap">
         <svg class="hw-letter-svg" id="hwLetterSvg" viewBox="0 0 1228 492" role="img" aria-label="你好，很高兴认识你 — 韩佳浩 Miles Han">
           <defs>
             <mask id="hwStrokeMask" maskUnits="userSpaceOnUse">
@@ -48,6 +61,7 @@
         <button class="nav-link" data-go-page="1" type="button" id="navLearn">学习</button>
         <button class="nav-link" data-go-page="2" type="button" id="navWork">实践</button>
         <button class="nav-link" data-go-page="3" type="button" id="navCreate">构建</button>
+        <button class="nav-link" data-go-page="4" type="button" id="navMusic">黑胶角</button>
       </nav>
 
       <div class="topbar-actions">
@@ -361,8 +375,43 @@
           </div>
         </section>
 
-        <!-- PAGE 5: BACK COVER -->
-        <section class="book-page page-back" data-page="4" aria-label="封底建联页">
+        <!-- PAGE 5: DT VINYL CORNER (APPROVED 5-ALBUM POSTER + INTERACTIVE VINYL) -->
+        <section class="book-page page-spread page-vinyl" data-page="4" aria-label="DT 黑胶角">
+          <div class="spread-paper vinyl-spread">
+            <div class="vinyl-stage" id="vinylStage">
+              <div class="vinyl-poster-frame">
+                <div class="vinyl-poster-canvas" id="vinylPosterCanvas">
+                  <img
+                    class="vinyl-poster-img"
+                    id="vinylPosterImg"
+                    src="assets/dt-vinyl-poster-5pick.jpg"
+                    alt="韩佳浩大字坐地与 5 张陶喆实体黑胶专辑海报"
+                    width="2400"
+                    height="1920"
+                  >
+                  <div class="vinyl-hotspot-layer" id="vinylHotspotLayer" role="tablist" aria-label="陶喆 5 张精选实体黑胶专辑"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="spread-spine" aria-hidden="true"></div>
+
+            <aside class="vinyl-inspector" id="vinylInspector" aria-live="polite">
+              <div class="spread-header vinyl-header">
+                <span class="spread-eyebrow" id="vinylEyebrow">DT VINYL CORNER · 陶喆黑胶角</span>
+                <h2 class="spread-title" id="vinylTitle">DT 黑胶角</h2>
+                <p class="spread-hint" id="vinylHint">悬停或点击海报中的 5 张专辑封面，抽出实体黑胶查看年份与精选曲目（再次点击可收回）</p>
+              </div>
+
+              <div class="vinyl-quick-strip" id="vinylQuickStrip" role="tablist" aria-label="5 张精选专辑快捷选择"></div>
+
+              <div class="vinyl-now-card" id="vinylNowCard"></div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- PAGE 6: BACK COVER -->
+        <section class="book-page page-back" data-page="5" aria-label="封底建联页">
           <div class="back-cover-canvas">
             <div class="back-rings" aria-hidden="true">
               <span class="ring ring-1"></span>
@@ -400,7 +449,7 @@
     <!-- Floating Right-Edge Vertical Chapter Indicator -->
     <aside class="side-nav" id="sideNav" aria-label="章节滚动进度">
       <div class="side-dots" id="pageDots"></div>
-      <span class="side-counter" id="pageCounter">1 / 5</span>
+      <span class="side-counter" id="pageCounter">1 / 6</span>
     </aside>
   </div>
 

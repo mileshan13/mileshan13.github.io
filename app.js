@@ -1,6 +1,6 @@
 (() => {
   const DATA = window.PORTFOLIO_DATA;
-  const TOTAL_PAGES = 5;
+  const TOTAL_PAGES = 6;
 
   const state = {
     lang: "zh",
@@ -8,6 +8,10 @@
     soundEnabled: true,
     activeBookIdx: 0,
     activeTabIdx: 0,
+    activeVinylIdx: null,
+    hoverVinylIdx: null,
+    retractedVinylIdx: null,
+    lastVinylHoverSoundAt: 0,
     audioCtx: null,
     isTurning: false
   };
@@ -83,6 +87,45 @@
     } catch {}
   }
 
+  function playVinylClickSound() {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime;
+      // Warm stylus drop click + subtle paper sleeve slide
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(340, now);
+      osc.frequency.exponentialRampToValueAtTime(110, now + 0.07);
+      gain.gain.setValueAtTime(0.11, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.08);
+    } catch {}
+  }
+
+  function playVinylRetractSound() {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(240, now);
+      osc.frequency.exponentialRampToValueAtTime(130, now + 0.065);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.075);
+    } catch {}
+  }
+
   // ---------- Toast ----------
   let toastTimer = null;
   function showToast(msg) {
@@ -99,6 +142,7 @@
     ".hero-eyebrow", ".hero-title", ".hero-subline", ".hero-roles", ".hero-hint", ".room-hotspot",
     ".spread-header > *", ".book-spine-btn", ".book-reader-card", ".dossier-tab", ".dossier-card",
     ".stat-box", ".project-card", ".scene-char", ".scene-sticker", ".scene-caption",
+    ".vinyl-poster-canvas", ".vinyl-quick-strip", ".vinyl-now-card",
     ".back-inner > *", ".mobile-id-card"
   ].join(",");
 
@@ -261,6 +305,8 @@
     document.getElementById("navLearn").textContent = copy.nav.learn;
     document.getElementById("navWork").textContent = copy.nav.work;
     document.getElementById("navCreate").textContent = copy.nav.create;
+    const navMusic = document.getElementById("navMusic");
+    if (navMusic) navMusic.textContent = copy.nav.music;
     document.getElementById("langBtn").textContent = copy.nav.langToggle;
     document.getElementById("soundLabel").textContent = state.soundEnabled ? copy.nav.soundOn : copy.nav.soundOff;
     document.getElementById("soundBtn").setAttribute("aria-pressed", String(state.soundEnabled));
@@ -319,7 +365,20 @@
     document.getElementById("createSceneCaption").textContent = copy.create.sceneCaption;
     renderCreateGallery();
 
-    // Page 5 Back Cover
+    // Page 5 Interactive DT Vinyl Corner (Approved 5-Album Poster)
+    document.getElementById("vinylEyebrow").textContent = copy.vinyl.eyebrow;
+    document.getElementById("vinylTitle").textContent = copy.vinyl.title;
+    document.getElementById("vinylHint").textContent = copy.vinyl.hint;
+    const posterImg = document.getElementById("vinylPosterImg");
+    if (posterImg) {
+      if (DATA.vinylPosterAsset) posterImg.src = DATA.vinylPosterAsset;
+      posterImg.alt = copy.vinyl.posterAlt;
+    }
+    const hotspotLayer = document.getElementById("vinylHotspotLayer");
+    if (hotspotLayer) hotspotLayer.setAttribute("aria-label", copy.vinyl.ariaOrbit);
+    renderVinylCorner();
+
+    // Page 6 Back Cover
     document.getElementById("backEyebrow").textContent = copy.back.eyebrow;
     document.getElementById("backTitle").textContent = copy.back.title;
     document.getElementById("backDesc").textContent = copy.back.desc;
@@ -467,6 +526,180 @@
       </button>`
       )
       .join("");
+  }
+
+  // ---------- Interactive DT 5-Album Vinyl Corner (Approved Poster) ----------
+  function renderVinylCorner() {
+    const vinyl = DATA[state.lang].vinyl;
+    if (!vinyl) return;
+    const albums = vinyl.albums;
+    const layerEl = document.getElementById("vinylHotspotLayer");
+    const stripEl = document.getElementById("vinylQuickStrip");
+    if (!layerEl || !stripEl) return;
+
+    layerEl.innerHTML = albums
+      .map((alb, idx) => {
+        const s = alb.slot;
+        return `
+          <button
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-expanded="false"
+            aria-label="${alb.year} ${alb.title}"
+            class="poster-album-hotspot"
+            data-vinyl-idx="${idx}"
+            data-album-id="${alb.id}"
+            data-dir="${s.dir}"
+            style="--hx:${s.left}%;--hy:${s.top}%;--hw:${s.width}%;--hh:${s.height}%;--htilt:${s.tilt}deg;--vaccent:${alb.accent};"
+          >
+            <span class="hotspot-pullout" aria-hidden="true">
+              <span class="hotspot-pullout-disc">
+                <span class="hotspot-pullout-disc-label">DT</span>
+              </span>
+              <span class="hotspot-pullout-jacket">
+                <img src="${alb.img}" alt="" loading="lazy">
+              </span>
+            </span>
+            <span class="hotspot-badge">${alb.year} · ${alb.shortTitle}</span>
+          </button>`;
+      })
+      .join("");
+
+    stripEl.innerHTML = albums
+      .map(
+        (alb, idx) => `
+        <button
+          type="button"
+          role="tab"
+          aria-selected="false"
+          class="vinyl-quick-pill"
+          data-vinyl-idx="${idx}"
+          data-album-id="${alb.id}"
+          style="--vaccent:${alb.accent};"
+        >
+          <span class="vinyl-quick-year">${alb.year}</span>
+          <span>${alb.shortTitle}</span>
+        </button>`
+      )
+      .join("");
+
+    layerEl.querySelectorAll(".poster-album-hotspot").forEach((btn) => {
+      const idx = Number(btn.dataset.vinylIdx);
+      btn.addEventListener("pointerenter", (e) => {
+        if (e.pointerType === "touch") return;
+        if (state.retractedVinylIdx === idx) return;
+        const changed = state.hoverVinylIdx !== idx;
+        state.hoverVinylIdx = idx;
+        if (changed && state.activeVinylIdx !== idx) {
+          const now = Date.now();
+          if (now - state.lastVinylHoverSoundAt > 120) {
+            state.lastVinylHoverSoundAt = now;
+            playVinylClickSound();
+          }
+        }
+        syncVinylUI();
+      });
+
+      btn.addEventListener("pointerleave", (e) => {
+        if (e.pointerType === "touch") return;
+        if (state.retractedVinylIdx === idx) state.retractedVinylIdx = null;
+        if (state.hoverVinylIdx === idx) {
+          state.hoverVinylIdx = null;
+          syncVinylUI();
+        }
+      });
+    });
+
+    syncVinylUI();
+  }
+
+  function syncVinylUI() {
+    const vinyl = DATA[state.lang].vinyl;
+    if (!vinyl) return;
+    const albums = vinyl.albums;
+    const layerEl = document.getElementById("vinylHotspotLayer");
+    const stripEl = document.getElementById("vinylQuickStrip");
+    const cardEl = document.getElementById("vinylNowCard");
+    if (!layerEl || !stripEl || !cardEl) return;
+
+    const displayIdx = state.hoverVinylIdx !== null ? state.hoverVinylIdx : state.activeVinylIdx;
+    const isLockedView = displayIdx !== null && state.activeVinylIdx === displayIdx;
+
+    layerEl.querySelectorAll(".poster-album-hotspot").forEach((btn) => {
+      const idx = Number(btn.dataset.vinylIdx);
+      const isLocked = state.activeVinylIdx === idx;
+      const isPulled = isLocked || state.hoverVinylIdx === idx;
+      btn.classList.toggle("is-pulled", isPulled);
+      btn.classList.toggle("is-locked", isLocked);
+      btn.setAttribute("aria-selected", String(isLocked));
+      btn.setAttribute("aria-expanded", String(isPulled));
+    });
+
+    stripEl.querySelectorAll(".vinyl-quick-pill").forEach((btn) => {
+      const idx = Number(btn.dataset.vinylIdx);
+      const isActive = idx === displayIdx;
+      btn.classList.toggle("is-active", isActive);
+      btn.setAttribute("aria-selected", String(state.activeVinylIdx === idx));
+    });
+
+    if (displayIdx === null) {
+      cardEl.classList.remove("is-active");
+      cardEl.style.removeProperty("--vaccent");
+      cardEl.innerHTML = `
+        <div class="vinyl-idle-state">
+          <img class="vinyl-idle-char" src="${DATA.vinylCharAsset || "assets/ip-sit-dt-vinyl.png"}" alt="${vinyl.title}">
+          <span class="vinyl-idle-badge">${vinyl.idleBadge}</span>
+          <h3 class="vinyl-idle-title">${vinyl.idleTitle}</h3>
+          <p class="vinyl-idle-desc">${vinyl.idleDesc}</p>
+          <span class="vinyl-idle-tip">${vinyl.idleTip}</span>
+        </div>
+      `;
+      return;
+    }
+
+    const cur = albums[displayIdx];
+    if (!cur) return;
+    cardEl.classList.add("is-active");
+    cardEl.style.setProperty("--vaccent", cur.accent);
+    cardEl.innerHTML = `
+      <div class="turntable-row">
+        <div class="turntable-unit">
+          <div class="turntable-disc" aria-hidden="true">
+            <span class="turntable-label">DT</span>
+          </div>
+          <div class="turntable-sleeve">
+            <img src="${cur.img}" alt="${cur.title}">
+          </div>
+        </div>
+        <div class="turntable-meta">
+          <span class="vinyl-live-badge">
+            <span class="vinyl-live-dot" aria-hidden="true"></span>
+            ${isLockedView ? vinyl.drawnBadge : vinyl.previewBadge} · ${cur.year}
+          </span>
+          <span class="vinyl-album-year">${cur.year} · ${cur.type}</span>
+          <h3 class="vinyl-album-title">${cur.title}</h3>
+        </div>
+      </div>
+
+      <p class="vinyl-album-note">${cur.note}</p>
+
+      <div class="vinyl-tracks-block">
+        <span class="vinyl-tracks-label">${vinyl.tracksLabel}</span>
+        <div class="vinyl-tracks-list">
+          ${cur.tracks.map((tr) => `<span class="vinyl-track-pill">♪ ${tr}</span>`).join("")}
+        </div>
+      </div>
+
+      <div class="vinyl-card-footer">
+        <span class="vinyl-release-date">${cur.releaseDate}</span>
+        ${
+          isLockedView
+            ? `<button class="vinyl-retract-btn" type="button" data-vinyl-retract="true">${vinyl.retractBtn} ×</button>`
+            : ""
+        }
+      </div>
+    `;
   }
 
   // ---------- Character Keynote Spotlight Modal ----------
@@ -664,6 +897,33 @@
       return;
     }
 
+    const vinylRetractBtn = e.target.closest("[data-vinyl-retract]");
+    if (vinylRetractBtn) {
+      playVinylRetractSound();
+      state.activeVinylIdx = null;
+      state.hoverVinylIdx = null;
+      state.retractedVinylIdx = null;
+      syncVinylUI();
+      return;
+    }
+
+    const vinylBtn = e.target.closest("[data-vinyl-idx]");
+    if (vinylBtn) {
+      const idx = Number(vinylBtn.dataset.vinylIdx);
+      if (state.activeVinylIdx === idx) {
+        playVinylRetractSound();
+        state.activeVinylIdx = null;
+        state.hoverVinylIdx = null;
+        state.retractedVinylIdx = idx;
+      } else {
+        playVinylClickSound();
+        state.activeVinylIdx = idx;
+        state.retractedVinylIdx = null;
+      }
+      syncVinylUI();
+      return;
+    }
+
     const closeBtn = e.target.closest("[data-close-modal]");
     if (closeBtn) {
       playSoftTapSound();
@@ -715,9 +975,17 @@
       !document.getElementById("projectModal").hidden ||
       !document.getElementById("resumeModal").hidden;
     if (e.key === "Escape") {
-      closeModal("spotlightModal");
-      closeModal("projectModal");
-      closeModal("resumeModal");
+      if (modalOpen) {
+        closeModal("spotlightModal");
+        closeModal("projectModal");
+        closeModal("resumeModal");
+      } else if (state.activeVinylIdx !== null) {
+        playVinylRetractSound();
+        state.activeVinylIdx = null;
+        state.hoverVinylIdx = null;
+        state.retractedVinylIdx = null;
+        syncVinylUI();
+      }
       return;
     }
     if (modalOpen) return;
@@ -739,6 +1007,9 @@
     }
 
     document.body.classList.add("intro-active");
+    requestAnimationFrame(() => {
+      intro.classList.add("is-poster-in");
+    });
     let rafId = null;
     let finished = false;
     let autoCloseTimer = null;
@@ -847,5 +1118,23 @@
   prepareReveals();
   setupScrollStory();
   setupCoverParallax();
-  runCinematicIntro();
+
+  const urlParams = new URLSearchParams(window.location.search);
+  const directPage = urlParams.get("page");
+  if (directPage !== null && !Number.isNaN(Number(directPage))) {
+    const intro = document.getElementById("cinematicIntro");
+    if (intro) intro.classList.add("is-done");
+    document.body.classList.remove("intro-active");
+    const targetIdx = Math.max(0, Math.min(TOTAL_PAGES - 1, Number(directPage)));
+    const pages = document.querySelectorAll(".book-page");
+    if (pages[targetIdx]) {
+      pages[targetIdx].classList.add("is-inview", "is-revealed");
+      state.page = targetIdx;
+      updateChromeState();
+      const isMobile = window.matchMedia("(max-width: 900px)").matches;
+      pages[targetIdx].scrollIntoView({ behavior: "auto", block: isMobile ? "start" : "center" });
+    }
+  } else {
+    runCinematicIntro();
+  }
 })();
