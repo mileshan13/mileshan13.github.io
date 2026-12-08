@@ -41,8 +41,8 @@
     <!-- Main Book Stage -->
     <main class="book-stage" id="bookStage">
       <div class="book-frame" id="bookFrame">
-        <!-- Animated Page-Turn Veil -->
-        <div class="page-turn-veil" id="pageTurnVeil" aria-hidden="true"></div>
+        <!-- 3D Physical Page-Flip Stage -->
+        <div class="flip-stage" id="flipStage" aria-hidden="true"></div>
 
         <!-- PAGE 1: HOME COVER SPREAD -->
         <section class="book-page page-cover is-active" data-page="0" aria-label="封面跨页">
@@ -215,7 +215,6 @@
             <!-- Interactive Character Hotspots inside the Studio Room -->
             <button class="room-hotspot hotspot-learn" data-go-page="1" type="button" aria-label="前往学习书架">
               <img class="hotspot-char" src="assets/ip-learn.png" alt="学习态韩佳浩">
-              <span class="hotspot-beacon" aria-hidden="true"></span>
               <span class="hotspot-pill">
                 <strong id="hsLearnTag">LEARN · 学习</strong>
                 <span id="hsLearnSub">南邮工商管理 · 挑战杯省奖</span>
@@ -236,7 +235,6 @@
 
             <button class="room-hotspot hotspot-create" data-go-page="3" type="button" aria-label="前往AI构建画廊">
               <img class="hotspot-char" src="assets/ip-explore.png" alt="探索态韩佳浩">
-              <span class="hotspot-beacon" aria-hidden="true"></span>
               <span class="hotspot-pill">
                 <strong id="hsCreateTag">CREATE · 构建</strong>
                 <span id="hsCreateSub">情报 Agent · 提效 87.5%</span>

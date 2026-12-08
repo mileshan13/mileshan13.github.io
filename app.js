@@ -93,22 +93,102 @@
     toastTimer = setTimeout(() => el.classList.remove("is-show"), 2100);
   }
 
-  // ---------- Navigation & Page Flip ----------
+  // ---------- Navigation & True 3D Physical Book Page Flip ----------
+  let flipCleanupTimer = null;
+
+  function clonePageForFlip(pageEl) {
+    const clone = pageEl.cloneNode(true);
+    clone.classList.add("is-active");
+    clone.removeAttribute("id");
+    clone.querySelectorAll("[id]").forEach((node) => node.removeAttribute("id"));
+    return clone;
+  }
+
+  function clearFlipStage() {
+    const stage = document.getElementById("flipStage");
+    if (stage) stage.innerHTML = "";
+    clearTimeout(flipCleanupTimer);
+    flipCleanupTimer = null;
+    state.isTurning = false;
+  }
+
+  function run3DBookFlip(fromEl, toEl, direction) {
+    const stage = document.getElementById("flipStage");
+    if (!stage || window.matchMedia("(max-width: 900px)").matches || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+
+    clearFlipStage();
+    state.isTurning = true;
+
+    const isNext = direction === "next";
+
+    // 1) Stationary half of the outgoing page (covered once the turning leaf lands)
+    const staticHalf = document.createElement("div");
+    staticHalf.className = `flip-static-half ${isNext ? "half-left" : "half-right"}`;
+    const staticWrap = document.createElement("div");
+    staticWrap.className = `flip-page-clone ${isNext ? "show-left" : "show-right"}`;
+    staticWrap.appendChild(clonePageForFlip(fromEl));
+    staticHalf.appendChild(staticWrap);
+
+    // 2) Soft cast shadow falling onto the newly revealed half underneath
+    const underShadow = document.createElement("div");
+    underShadow.className = `flip-under-shadow ${isNext ? "half-right" : "half-left"}`;
+
+    // 3) 3D Turning Page Leaf pivoting cleanly on the center spine
+    const leaf = document.createElement("div");
+    leaf.className = `flip-leaf ${isNext ? "dir-next" : "dir-prev"}`;
+
+    const frontFace = document.createElement("div");
+    frontFace.className = "flip-face flip-face-front";
+    const frontWrap = document.createElement("div");
+    frontWrap.className = `flip-page-clone ${isNext ? "show-right" : "show-left"}`;
+    frontWrap.appendChild(clonePageForFlip(fromEl));
+    const frontShade = document.createElement("div");
+    frontShade.className = "flip-shade";
+    frontFace.appendChild(frontWrap);
+    frontFace.appendChild(frontShade);
+
+    const backFace = document.createElement("div");
+    backFace.className = "flip-face flip-face-back";
+    const backWrap = document.createElement("div");
+    backWrap.className = `flip-page-clone ${isNext ? "show-left" : "show-right"}`;
+    backWrap.appendChild(clonePageForFlip(toEl));
+    const backShade = document.createElement("div");
+    backShade.className = "flip-shade";
+    backFace.appendChild(backWrap);
+    backFace.appendChild(backShade);
+
+    leaf.appendChild(frontFace);
+    leaf.appendChild(backFace);
+
+    stage.appendChild(underShadow);
+    stage.appendChild(staticHalf);
+    stage.appendChild(leaf);
+
+    flipCleanupTimer = setTimeout(() => {
+      clearFlipStage();
+    }, 700);
+  }
+
   function goToPage(nextPage, withAnim = true) {
     const target = Math.max(0, Math.min(TOTAL_PAGES - 1, nextPage));
     if (target === state.page && withAnim) return;
+
+    const pages = document.querySelectorAll(".book-page");
+    const fromEl = pages[state.page];
+    const toEl = pages[target];
     const direction = target >= state.page ? "next" : "prev";
 
-    if (withAnim) {
+    if (withAnim && fromEl && toEl) {
       playPageFlipSound();
-      const veil = document.getElementById("pageTurnVeil");
-      veil.classList.remove("turn-next", "turn-prev");
-      void veil.offsetWidth;
-      veil.classList.add(direction === "next" ? "turn-next" : "turn-prev");
+      run3DBookFlip(fromEl, toEl, direction);
+    } else {
+      clearFlipStage();
     }
 
     state.page = target;
-    document.querySelectorAll(".book-page").forEach((sec) => {
+    pages.forEach((sec) => {
       sec.classList.toggle("is-active", Number(sec.dataset.page) === target);
     });
 
