@@ -725,14 +725,11 @@
     if (e.key === "ArrowLeft") goToPage(state.page - 1);
   });
 
-  // ---------- True Stroke-by-Stroke Handwritten Cinematic Opening ----------
+  // ---------- Pure Minimal Stroke-by-Stroke Handwritten Opening ----------
   function runCinematicIntro() {
     const intro = document.getElementById("cinematicIntro");
-    const canvas = document.getElementById("introCanvas");
     const skipBtn = document.getElementById("introSkipBtn");
     const maskGroup = document.getElementById("hwMaskGroup");
-    const penGlow = document.getElementById("hwPenGlow");
-    const starBurst = document.getElementById("hwStarBurst");
     if (!intro) return;
 
     if (REDUCED_MOTION) {
@@ -746,11 +743,10 @@
     let finished = false;
     let autoCloseTimer = null;
 
-    // Build real stroke-by-stroke SVG mask paths from window.HW_STROKES
     const SVG_NS = "http://www.w3.org/2000/svg";
     const strokeSchedule = [];
     const hwData = window.HW_STROKES;
-    // Medium-paced natural human writing windows (ms) for each of the 4 lines:
+    // Medium-paced natural human writing windows (ms):
     // 0: 你好， | 1: 很高兴认识你 | 2: 韩佳浩. | 3: Miles Han ☆
     const lineWindows = [
       { start: 220, end: 1320 },
@@ -761,11 +757,6 @@
 
     if (hwData && Array.isArray(hwData.strokes) && maskGroup) {
       maskGroup.innerHTML = "";
-      if (starBurst && Array.isArray(hwData.star)) {
-        starBurst.setAttribute("transform", `translate(${hwData.star[0]} ${hwData.star[1]})`);
-      }
-
-      // Group strokes by line 0..3 so each line uses its natural time window
       const byLine = [[], [], [], []];
       hwData.strokes.forEach((st) => {
         const g = Math.min(3, Math.max(0, st.g || 0));
@@ -774,7 +765,7 @@
 
       byLine.forEach((lineStrokes, gIdx) => {
         const win = lineWindows[gIdx];
-        const totalWeight = lineStrokes.reduce((acc, s) => acc + Math.max(s.l, 10), 0) || 1;
+        const totalWeight = lineStrokes.reduce((acc, s) => acc + Math.max(s.l, 14), 0) || 1;
         const winDur = win.end - win.start;
         let cursor = win.start;
 
@@ -787,7 +778,7 @@
           pathEl.style.strokeDasharray = `${len + 2} ${len + 4}`;
           pathEl.style.strokeDashoffset = `${len + 2}`;
 
-          const w = Math.max(st.l, 10);
+          const w = Math.max(st.l, 14);
           const dur = (w / totalWeight) * winDur;
           strokeSchedule.push({
             el: pathEl,
@@ -798,31 +789,6 @@
           });
           cursor += dur;
         });
-      });
-    }
-
-    // 60fps luminous amber & bamboo-jade particle field on black cinema stage
-    const ctx = canvas ? canvas.getContext("2d") : null;
-    let particles = [];
-    function resizeCanvas() {
-      if (!canvas) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = window.innerWidth * dpr;
-      canvas.height = window.innerHeight * dpr;
-      if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    resizeCanvas();
-
-    const palette = ["#f3c474", "#e7a94e", "#6d9667", "#d9436b", "#fff4dc"];
-    for (let i = 0; i < 42; i++) {
-      particles.push({
-        x: Math.random() * window.innerWidth,
-        y: Math.random() * window.innerHeight,
-        r: 1.1 + Math.random() * 2.4,
-        vy: -(0.35 + Math.random() * 0.95),
-        vx: (Math.random() - 0.5) * 0.35,
-        a: 0.25 + Math.random() * 0.65,
-        c: palette[i % palette.length]
       });
     }
 
@@ -844,11 +810,7 @@
     function tick(now) {
       if (finished) return;
       const elapsed = now - startTime;
-      const t = Math.min(1, elapsed / writeEndMs);
-      const eased = 1 - Math.pow(1 - t, 3);
 
-      // Animate strokes strictly one-by-one and track luminous pen nib
-      let penVisible = false;
       for (let i = 0; i < strokeSchedule.length; i++) {
         const s = strokeSchedule[i];
         if (elapsed >= s.t1) {
@@ -860,49 +822,10 @@
           const p = (elapsed - s.t0) / Math.max(s.t1 - s.t0, 1);
           const drawn = s.len * p;
           s.el.style.strokeDashoffset = `${Math.max(0, s.len + 2 - drawn)}`;
-          if (penGlow && s.el.getPointAtLength) {
-            const pt = s.el.getPointAtLength(Math.min(drawn, s.len));
-            penGlow.setAttribute("transform", `translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)})`);
-            penGlow.setAttribute("opacity", "1");
-            penVisible = true;
-          }
         }
-      }
-      if (penGlow && !penVisible) {
-        penGlow.setAttribute("opacity", "0");
-      }
-      if (starBurst && elapsed >= 6620 && !starBurst.classList.contains("is-lit")) {
-        starBurst.classList.add("is-lit");
-      }
-
-      if (ctx) {
-        const w = window.innerWidth;
-        const h = window.innerHeight;
-        ctx.clearRect(0, 0, w, h);
-        const grad = ctx.createRadialGradient(w * 0.5, h * 0.5, 10, w * 0.5, h * 0.5, Math.min(w, h) * 0.48);
-        grad.addColorStop(0, `rgba(231, 169, 78, ${(0.12 * eased).toFixed(3)})`);
-        grad.addColorStop(0.55, `rgba(94, 126, 89, ${(0.045 * eased).toFixed(3)})`);
-        grad.addColorStop(1, "rgba(0,0,0,0)");
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, w, h);
-
-        particles.forEach((pt) => {
-          pt.x += pt.vx;
-          pt.y += pt.vy;
-          if (pt.y < -10) pt.y = h + 10;
-          if (pt.x < -10) pt.x = w + 10;
-          if (pt.x > w + 10) pt.x = -10;
-          ctx.globalAlpha = pt.a * (0.4 + 0.6 * eased);
-          ctx.fillStyle = pt.c;
-          ctx.beginPath();
-          ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
-          ctx.fill();
-        });
-        ctx.globalAlpha = 1;
       }
 
       if (elapsed >= writeEndMs) {
-        if (penGlow) penGlow.setAttribute("opacity", "0");
         autoCloseTimer = setTimeout(finishIntro, 680);
       } else {
         rafId = requestAnimationFrame(tick);

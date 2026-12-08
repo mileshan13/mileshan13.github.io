@@ -11,45 +11,26 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <!-- Nanfu-inspired Cinematic Opening Intro Curtain -->
-  <div class="cinematic-intro" id="cinematicIntro" aria-label="开场动效">
-    <canvas class="intro-canvas" id="introCanvas" aria-hidden="true"></canvas>
+  <!-- Pure Minimal Handwritten Cinematic Opening -->
+  <div class="cinematic-intro" id="cinematicIntro" aria-label="开场手写动效">
     <div class="intro-curtain intro-curtain-top" aria-hidden="true"></div>
     <div class="intro-curtain intro-curtain-bottom" aria-hidden="true"></div>
 
     <div class="intro-center hw-stage">
-      <div class="intro-beam" aria-hidden="true"></div>
-      <span class="hw-kicker">MILES HAN · HANDWRITTEN LETTER</span>
-
       <div class="hw-letter-wrap">
         <svg class="hw-letter-svg" id="hwLetterSvg" viewBox="0 0 1228 492" role="img" aria-label="你好，很高兴认识你 — 韩佳浩 Miles Han">
           <defs>
             <mask id="hwStrokeMask" maskUnits="userSpaceOnUse">
               <rect x="0" y="0" width="1228" height="492" fill="black"/>
-              <g id="hwMaskGroup" fill="none" stroke="white" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"></g>
+              <g id="hwMaskGroup" fill="none" stroke="white" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"></g>
             </mask>
-            <radialGradient id="penGlowGrad" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stop-color="#fff8de" stop-opacity="0.98"/>
-              <stop offset="35%" stop-color="#f3c474" stop-opacity="0.62"/>
-              <stop offset="100%" stop-color="#f3c474" stop-opacity="0"/>
-            </radialGradient>
-            <filter id="hwInkGlow" x="-10%" y="-10%" width="120%" height="120%">
-              <feDropShadow dx="0" dy="0" stdDeviation="4" flood-color="#f3c978" flood-opacity="0.28"/>
-            </filter>
           </defs>
-          <image href="assets/hw-letter-full.png" x="0" y="0" width="1228" height="492" mask="url(#hwStrokeMask)" filter="url(#hwInkGlow)"/>
-          <g id="hwPenGlow" opacity="0">
-            <circle cx="0" cy="0" r="18" fill="url(#penGlowGrad)"/>
-            <circle cx="0" cy="0" r="3.4" fill="#fffdf4"/>
-          </g>
-          <g id="hwStarBurst" class="hw-star-burst" transform="translate(846.4 404)" opacity="0">
-            <path d="M0,-16 L3.2,-3.2 L16,0 L3.2,3.2 L0,16 L-3.2,3.2 L-16,0 L-3.2,-3.2 Z" fill="#fff6d6"/>
-          </g>
+          <image href="assets/hw-letter-full.png" x="0" y="0" width="1228" height="492" mask="url(#hwStrokeMask)"/>
         </svg>
       </div>
     </div>
 
-    <button class="intro-skip" id="introSkipBtn" type="button">跳过开场 →</button>
+    <button class="intro-skip" id="introSkipBtn" type="button">跳过</button>
   </div>
 
   <div class="app-shell">
