@@ -7,7 +7,7 @@
   <link rel="icon" type="image/png" href="assets/avatar.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Montserrat:wght@600;700;800&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Poppins:wght@500;600;700&family=JetBrains+Mono:wght@500;600&family=Montserrat:wght@600;700;800&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -61,7 +61,7 @@
         <button class="nav-link" data-go-page="1" type="button" id="navLearn">学习</button>
         <button class="nav-link" data-go-page="2" type="button" id="navWork">实践</button>
         <button class="nav-link" data-go-page="3" type="button" id="navCreate">构建</button>
-        <button class="nav-link" data-go-page="4" type="button" id="navMusic">黑胶角</button>
+        <button class="nav-link" data-go-page="4" type="button" id="navMusic">热爱</button>
       </nav>
 
       <div class="topbar-actions">
@@ -375,38 +375,127 @@
           </div>
         </section>
 
-        <!-- PAGE 5: DT VINYL CORNER (APPROVED 5-ALBUM POSTER + INTERACTIVE VINYL) -->
-        <section class="book-page page-spread page-vinyl" data-page="4" aria-label="DT 黑胶角">
-          <div class="spread-paper vinyl-spread">
-            <div class="vinyl-stage" id="vinylStage">
-              <div class="vinyl-poster-frame">
-                <div class="vinyl-poster-canvas" id="vinylPosterCanvas">
-                  <img
-                    class="vinyl-poster-img"
-                    id="vinylPosterImg"
-                    src="assets/dt-vinyl-poster-5pick.jpg"
-                    alt="韩佳浩大字坐地与 5 张陶喆实体黑胶专辑海报"
-                    width="2400"
-                    height="1920"
-                  >
-                  <div class="vinyl-hotspot-layer" id="vinylHotspotLayer" role="tablist" aria-label="陶喆 5 张精选实体黑胶专辑"></div>
-                </div>
+        <!-- PAGE 5: PASSION & TASTE (DUAL BOOKMARK SPREAD: DT VINYL + FILM & TV SHELF) -->
+        <section class="book-page page-spread page-vinyl page-passion" data-page="4" aria-label="热爱与生活">
+          <div class="spread-paper passion-spread">
+            <div class="passion-bookmark-bar">
+              <span class="passion-kicker" id="passionKicker">PASSION &amp; TASTE · 热爱与生活</span>
+              <div class="passion-bookmark-tabs" id="passionBookmarkTabs" role="tablist" aria-label="热爱与生活书签切换">
+                <button
+                  class="passion-tab is-active"
+                  id="passionTabVinyl"
+                  type="button"
+                  role="tab"
+                  aria-selected="true"
+                  aria-controls="passionPanelVinyl"
+                  data-passion-tab="vinyl"
+                >
+                  <span class="passion-tab-icon" aria-hidden="true">◉</span>
+                  <span class="passion-tab-label" id="passionTabVinylLabel">DT 黑胶角</span>
+                  <span class="passion-tab-count">5</span>
+                </button>
+                <button
+                  class="passion-tab"
+                  id="passionTabCinema"
+                  type="button"
+                  role="tab"
+                  aria-selected="false"
+                  aria-controls="passionPanelCinema"
+                  data-passion-tab="cinema"
+                >
+                  <span class="passion-tab-icon" aria-hidden="true">▤</span>
+                  <span class="passion-tab-label" id="passionTabCinemaLabel">影视品味角</span>
+                  <span class="passion-tab-count">7</span>
+                </button>
               </div>
             </div>
 
-            <div class="spread-spine" aria-hidden="true"></div>
+            <div class="passion-panels">
+              <!-- TAB 1: DT VINYL CORNER (100% PRESERVED) -->
+              <div
+                class="passion-panel vinyl-spread"
+                id="passionPanelVinyl"
+                role="tabpanel"
+                aria-labelledby="passionTabVinyl"
+              >
+                <div class="vinyl-stage" id="vinylStage">
+                  <div class="vinyl-poster-frame">
+                    <div class="vinyl-poster-canvas" id="vinylPosterCanvas">
+                      <img
+                        class="vinyl-poster-img"
+                        id="vinylPosterImg"
+                        src="assets/dt-vinyl-poster-5pick.jpg"
+                        alt="韩佳浩大字坐地与 5 张陶喆实体黑胶专辑海报"
+                        width="2400"
+                        height="1920"
+                      >
+                      <div class="vinyl-hotspot-layer" id="vinylHotspotLayer" role="tablist" aria-label="陶喆 5 张精选实体黑胶专辑"></div>
+                    </div>
+                  </div>
+                </div>
 
-            <aside class="vinyl-inspector" id="vinylInspector" aria-live="polite">
-              <div class="spread-header vinyl-header">
-                <span class="spread-eyebrow" id="vinylEyebrow">DT VINYL CORNER · 陶喆黑胶角</span>
-                <h2 class="spread-title" id="vinylTitle">DT 黑胶角</h2>
-                <p class="spread-hint" id="vinylHint">悬停或点击海报中的 5 张专辑封面，抽出实体黑胶查看年份与精选曲目（再次点击可收回）</p>
+                <div class="spread-spine" aria-hidden="true"></div>
+
+                <aside class="vinyl-inspector" id="vinylInspector" aria-live="polite">
+                  <div class="spread-header vinyl-header">
+                    <span class="spread-eyebrow" id="vinylEyebrow">DT VINYL CORNER · 陶喆黑胶角</span>
+                    <h2 class="spread-title" id="vinylTitle">DT 黑胶角</h2>
+                    <p class="spread-hint" id="vinylHint">悬停或点击海报中的 5 张专辑封面，抽出实体黑胶查看年份与精选曲目（再次点击可收回）</p>
+                  </div>
+
+                  <div class="vinyl-quick-strip" id="vinylQuickStrip" role="tablist" aria-label="5 张精选专辑快捷选择"></div>
+
+                  <div class="vinyl-now-card" id="vinylNowCard"></div>
+                </aside>
               </div>
 
-              <div class="vinyl-quick-strip" id="vinylQuickStrip" role="tablist" aria-label="5 张精选专辑快捷选择"></div>
+              <!-- TAB 2: FILM & TV SHELF (FILMSTRIP POSTER MARQUEE + JOURNAL CARD) -->
+              <div
+                class="passion-panel cinema-spread"
+                id="passionPanelCinema"
+                role="tabpanel"
+                aria-labelledby="passionTabCinema"
+                hidden
+              >
+                <div class="cinema-wall-pane">
+                  <div class="spread-header cinema-header">
+                    <span class="spread-eyebrow" id="cinemaEyebrow">FILM &amp; TV SHELF · 影视品味角</span>
+                    <h2 class="spread-title" id="cinemaTitle">影视品味角</h2>
+                    <p class="spread-hint" id="cinemaHint">胶片海报带自动滚动放映，悬停暂停或轻点封面翻阅右侧观影手账</p>
+                  </div>
 
-              <div class="vinyl-now-card" id="vinylNowCard"></div>
-            </aside>
+                  <div class="cinema-controls-row">
+                    <div class="cinema-filters" id="cinemaFilters" role="tablist" aria-label="影视作品分类筛选"></div>
+                    <button
+                      class="cinema-reel-toggle"
+                      id="cinemaReelToggle"
+                      type="button"
+                      data-cinema-toggle-play="true"
+                      aria-pressed="false"
+                    >
+                      <span class="reel-toggle-icon" aria-hidden="true">❚❚</span>
+                      <span class="reel-toggle-label">暂停</span>
+                    </button>
+                  </div>
+
+                  <div class="cinema-reel-stage" id="cinemaReelStage">
+                    <div class="reel-sprockets reel-sprockets-top" aria-hidden="true"></div>
+                    <div class="cinema-reel-viewport" id="cinemaReelViewport">
+                      <div class="cinema-reel-track" id="cinemaReelTrack" role="listbox" aria-label="影视品味角海报放映带"></div>
+                    </div>
+                    <div class="reel-sprockets reel-sprockets-bottom" aria-hidden="true"></div>
+                  </div>
+
+                  <div class="cinema-reel-dots" id="cinemaReelDots" aria-label="快捷直选作品"></div>
+                </div>
+
+                <div class="spread-spine" aria-hidden="true"></div>
+
+                <aside class="cinema-journal-pane" aria-live="polite">
+                  <article class="cinema-journal-card" id="cinemaJournalCard"></article>
+                </aside>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -422,6 +511,7 @@
             <div class="back-inner">
               <p class="back-eyebrow" id="backEyebrow">BACK COVER · 封底</p>
               <h2 class="back-title" id="backTitle">下一章，一起写吗？</h2>
+              <img class="back-title-hand" id="backTitleHand" src="assets/hw-back-title.png" alt="下一章，一起写吗？（韩佳浩亲笔手写）" hidden>
               <p class="back-desc" id="backDesc"></p>
               <p class="back-italic" id="backItalic">Maybe we can write the next chapter together.</p>
 

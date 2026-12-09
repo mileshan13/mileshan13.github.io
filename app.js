@@ -8,6 +8,10 @@
     soundEnabled: true,
     activeBookIdx: 0,
     activeTabIdx: 0,
+    activePassionTab: "vinyl",
+    activeCinemaFilter: "all",
+    activeCinemaId: "yes-minister",
+    cinemaReelPlaying: true,
     activeVinylIdx: null,
     hoverVinylIdx: null,
     retractedVinylIdx: null,
@@ -272,11 +276,17 @@
     state.page = target;
     updateChromeState();
 
-    const isMobile = window.matchMedia("(max-width: 900px)").matches;
     toEl.scrollIntoView({
-      behavior: REDUCED_MOTION ? "auto" : "smooth",
-      block: isMobile ? "start" : "center"
+      behavior: "auto",
+      block: "start"
     });
+
+    // Re-trigger the fade-in on every navigation (up and down alike)
+    if (!REDUCED_MOTION) {
+      toEl.classList.remove("is-revealed");
+      void toEl.offsetWidth;
+      toEl.classList.add("is-revealed");
+    }
   }
 
   function updateChromeState() {
@@ -365,7 +375,22 @@
     document.getElementById("createSceneCaption").textContent = copy.create.sceneCaption;
     renderCreateGallery();
 
-    // Page 5 Interactive DT Vinyl Corner (Approved 5-Album Poster)
+    // Page 5 Passion & Taste (Tab 1: DT Vinyl Corner + Tab 2: Film & TV Shelf)
+    const passionPage = document.querySelector(".page-passion");
+    if (passionPage && copy.passion) {
+      passionPage.setAttribute("aria-label", copy.passion.ariaPage);
+    }
+    if (copy.passion) {
+      const kickerEl = document.getElementById("passionKicker");
+      if (kickerEl) kickerEl.textContent = copy.passion.kicker;
+      const tabsWrap = document.getElementById("passionBookmarkTabs");
+      if (tabsWrap) tabsWrap.setAttribute("aria-label", copy.passion.ariaTabs);
+      const tabVinylLbl = document.getElementById("passionTabVinylLabel");
+      if (tabVinylLbl) tabVinylLbl.textContent = copy.passion.tabs[0].label;
+      const tabCinemaLbl = document.getElementById("passionTabCinemaLabel");
+      if (tabCinemaLbl) tabCinemaLbl.textContent = copy.passion.tabs[1].label;
+    }
+
     document.getElementById("vinylEyebrow").textContent = copy.vinyl.eyebrow;
     document.getElementById("vinylTitle").textContent = copy.vinyl.title;
     document.getElementById("vinylHint").textContent = copy.vinyl.hint;
@@ -377,10 +402,21 @@
     const hotspotLayer = document.getElementById("vinylHotspotLayer");
     if (hotspotLayer) hotspotLayer.setAttribute("aria-label", copy.vinyl.ariaOrbit);
     renderVinylCorner();
+    renderCinemaShelf();
+    syncPassionTabUI();
 
     // Page 6 Back Cover
     document.getElementById("backEyebrow").textContent = copy.back.eyebrow;
-    document.getElementById("backTitle").textContent = copy.back.title;
+    const backTitleEl = document.getElementById("backTitle");
+    const backTitleHandEl = document.getElementById("backTitleHand");
+    if (copy.back.handTitle && backTitleHandEl) {
+      backTitleEl.hidden = true;
+      backTitleHandEl.hidden = false;
+    } else {
+      if (backTitleHandEl) backTitleHandEl.hidden = true;
+      backTitleEl.hidden = false;
+      backTitleEl.textContent = copy.back.title;
+    }
     document.getElementById("backDesc").textContent = copy.back.desc;
     document.getElementById("backItalic").textContent = copy.back.italicLine;
     document.getElementById("backEmailLink").textContent = copy.back.emailBtn;
@@ -702,6 +738,297 @@
     `;
   }
 
+  // ---------- Page 5 Dual Bookmark Tabs & Film/TV Shelf ----------
+  function syncPassionTabUI() {
+    const isVinyl = state.activePassionTab === "vinyl";
+    const tabVinyl = document.getElementById("passionTabVinyl");
+    const tabCinema = document.getElementById("passionTabCinema");
+    const panelVinyl = document.getElementById("passionPanelVinyl");
+    const panelCinema = document.getElementById("passionPanelCinema");
+
+    if (tabVinyl) {
+      tabVinyl.classList.toggle("is-active", isVinyl);
+      tabVinyl.setAttribute("aria-selected", String(isVinyl));
+      tabVinyl.setAttribute("tabindex", isVinyl ? "0" : "-1");
+    }
+    if (tabCinema) {
+      tabCinema.classList.toggle("is-active", !isVinyl);
+      tabCinema.setAttribute("aria-selected", String(!isVinyl));
+      tabCinema.setAttribute("tabindex", !isVinyl ? "0" : "-1");
+    }
+    if (panelVinyl) panelVinyl.hidden = !isVinyl;
+    if (panelCinema) panelCinema.hidden = isVinyl;
+
+    if (isVinyl) {
+      stopReelAnimation();
+    } else {
+      startReelAnimation();
+    }
+  }
+
+  function getFilteredCinemaItems(cinema) {
+    if (!cinema || !Array.isArray(cinema.items)) return [];
+    if (state.activeCinemaFilter === "all") return cinema.items;
+    return cinema.items.filter((item) => item.category === state.activeCinemaFilter);
+  }
+
+  // ---------- Film/TV Reel Marquee (auto-scroll) ----------
+  let reelRafId = null;
+  let reelOffset = 0;
+  let reelLoop = 0;
+  let reelLastTs = 0;
+  let reelHovering = false;
+  const REEL_SPEED = 26;
+
+  function posterCardHtml(item, catLabel, isActive) {
+    return `
+      <button
+        type="button"
+        role="option"
+        aria-selected="${isActive}"
+        class="cinema-poster-card ${isActive ? "is-active" : ""}"
+        data-cinema-id="${item.id}"
+        style="--caccent:${item.accent};"
+      >
+        <span class="poster-frame">
+          <img src="${item.poster}" alt="${item.titlePrimary} · ${item.titleSecondary}">
+          <span class="poster-frame-badges">
+            <span class="cinema-cat-badge cat-${item.category}">${catLabel}</span>
+            <span class="poster-year-chip">${item.year}</span>
+          </span>
+        </span>
+        <span class="poster-caption">
+          <span class="poster-card-title">${item.titlePrimary}</span>
+          <span class="poster-card-sub">${item.titleSecondary}</span>
+        </span>
+      </button>`;
+  }
+
+  function syncCinemaReelControls() {
+    const toggleEl = document.getElementById("cinemaReelToggle");
+    const trackEl = document.getElementById("cinemaReelTrack");
+    if (!toggleEl) return;
+    const isSingle = trackEl && trackEl.classList.contains("is-single");
+    const cinema = DATA[state.lang].passion && DATA[state.lang].passion.cinema;
+    const iconEl = toggleEl.querySelector(".reel-toggle-icon");
+    const labelEl = toggleEl.querySelector(".reel-toggle-label");
+    if (isSingle) {
+      toggleEl.disabled = true;
+      if (iconEl) iconEl.textContent = "•";
+      if (labelEl) labelEl.textContent = cinema ? cinema.staticReel : "";
+      return;
+    }
+    toggleEl.disabled = false;
+    const playing = state.cinemaReelPlaying;
+    toggleEl.setAttribute("data-cinema-toggle-play", String(playing));
+    toggleEl.setAttribute("aria-pressed", String(!playing));
+    toggleEl.classList.toggle("is-paused", !playing);
+    if (iconEl) iconEl.textContent = playing ? "❚❚" : "▶";
+    if (labelEl) labelEl.textContent = cinema ? (playing ? cinema.pauseReel : cinema.playReel) : "";
+  }
+
+  function stopReelAnimation() {
+    if (reelRafId !== null) {
+      cancelAnimationFrame(reelRafId);
+      reelRafId = null;
+    }
+    reelLastTs = 0;
+  }
+
+  function startReelAnimation() {
+    stopReelAnimation();
+    const trackEl = document.getElementById("cinemaReelTrack");
+    const isSingle = trackEl && trackEl.classList.contains("is-single");
+    if (isSingle || REDUCED_MOTION) {
+      if (trackEl) trackEl.style.transform = "";
+      reelOffset = 0;
+      reelLoop = 0;
+      return;
+    }
+    const cards = trackEl.querySelectorAll(".cinema-poster-card");
+    const half = Math.floor(cards.length / 2);
+    if (half < 1) return;
+    const firstLeft = cards[0].getBoundingClientRect().left;
+    const dupLeft = cards[half].getBoundingClientRect().left;
+    reelLoop = Math.max(0, dupLeft - firstLeft);
+    if (reelLoop <= 0) return;
+    reelOffset = reelOffset % reelLoop;
+    reelRafId = requestAnimationFrame(tickReel);
+  }
+
+  function tickReel(now) {
+    if (!reelLastTs) reelLastTs = now;
+    const dt = Math.min(0.05, (now - reelLastTs) / 1000);
+    reelLastTs = now;
+
+    const panel = document.getElementById("passionPanelCinema");
+    const shouldAdvance =
+      state.cinemaReelPlaying && !reelHovering && !REDUCED_MOTION &&
+      panel && !panel.hidden;
+
+    if (shouldAdvance && reelLoop > 0) {
+      reelOffset += REEL_SPEED * dt;
+      if (reelOffset >= reelLoop) reelOffset -= reelLoop;
+    }
+
+    const trackEl = document.getElementById("cinemaReelTrack");
+    if (trackEl && !trackEl.classList.contains("is-single")) {
+      trackEl.style.transform = `translateX(${(-reelOffset).toFixed(2)}px)`;
+    }
+
+    reelRafId = requestAnimationFrame(tickReel);
+  }
+
+  function renderCinemaShelf() {
+    const passion = DATA[state.lang].passion;
+    if (!passion || !passion.cinema) return;
+    const cinema = passion.cinema;
+
+    const eyebrowEl = document.getElementById("cinemaEyebrow");
+    const titleEl = document.getElementById("cinemaTitle");
+    const hintEl = document.getElementById("cinemaHint");
+    const filtersEl = document.getElementById("cinemaFilters");
+    const trackEl = document.getElementById("cinemaReelTrack");
+    const dotsEl = document.getElementById("cinemaReelDots");
+    const journalEl = document.getElementById("cinemaJournalCard");
+    const viewportEl = document.getElementById("cinemaReelViewport");
+    if (!filtersEl || !trackEl || !dotsEl || !journalEl) return;
+
+    if (eyebrowEl) eyebrowEl.textContent = cinema.eyebrow;
+    if (titleEl) titleEl.textContent = cinema.title;
+    if (hintEl) hintEl.textContent = cinema.hint;
+    filtersEl.setAttribute("aria-label", cinema.ariaFilters);
+    trackEl.setAttribute("aria-label", cinema.ariaList);
+    dotsEl.setAttribute("aria-label", cinema.ariaDots);
+
+    const counts = { all: cinema.items.length, film: 0, uk: 0, us: 0 };
+    cinema.items.forEach((it) => {
+      if (counts[it.category] !== undefined) counts[it.category] += 1;
+    });
+
+    filtersEl.innerHTML = cinema.filters
+      .map((f) => {
+        const isActive = state.activeCinemaFilter === f.id;
+        const cnt = counts[f.id] ?? 0;
+        return `
+          <button
+            type="button"
+            role="tab"
+            aria-selected="${isActive}"
+            class="cinema-filter-pill ${isActive ? "is-active" : ""}"
+            data-cinema-filter="${f.id}"
+          >
+            <span>${f.label}</span>
+            <span class="cinema-filter-count">(${cnt})</span>
+          </button>`;
+      })
+      .join("");
+
+    const filtered = getFilteredCinemaItems(cinema);
+    if (!filtered.length) return;
+
+    let activeIdx = filtered.findIndex((it) => it.id === state.activeCinemaId);
+    if (activeIdx === -1) {
+      activeIdx = 0;
+      state.activeCinemaId = filtered[0].id;
+    }
+    const cur = filtered[activeIdx];
+    const isSingle = filtered.length <= 1;
+
+    const cardsHtml = filtered
+      .map((item) => {
+        const catLabel = cinema.categoryLabels[item.category] || item.category;
+        return posterCardHtml(item, catLabel, item.id === cur.id);
+      })
+      .join("");
+    trackEl.innerHTML = isSingle ? cardsHtml : cardsHtml + cardsHtml;
+    if (!isSingle) {
+      const allCards = trackEl.querySelectorAll(".cinema-poster-card");
+      for (let i = allCards.length / 2; i < allCards.length; i++) {
+        allCards[i].tabIndex = -1;
+        allCards[i].setAttribute("aria-hidden", "true");
+      }
+    }
+
+    dotsEl.innerHTML = filtered
+      .map((item) => {
+        const isActive = item.id === cur.id;
+        return `
+          <button
+            type="button"
+            class="cinema-dot-btn ${isActive ? "is-active" : ""}"
+            data-cinema-id="${item.id}"
+            style="--caccent:${item.accent};"
+            aria-label="${item.titlePrimary}"
+          >
+            <span class="cinema-dot-pip" aria-hidden="true"></span>
+            <span>${item.ticketCode}</span>
+          </button>`;
+      })
+      .join("");
+
+    const curCatLabel = cinema.categoryLabels[cur.category] || cur.category;
+    const posText = `${String(activeIdx + 1).padStart(2, "0")} / ${String(filtered.length).padStart(2, "0")}`;
+    const originHeading = state.lang === "zh" ? "出品 / 地区" : "Origin";
+    const navDisabled = filtered.length <= 1 ? "disabled" : "";
+
+    journalEl.style.setProperty("--caccent", cur.accent);
+    journalEl.innerHTML = `
+      <div class="journal-ribbon" aria-hidden="true"></div>
+      <div class="journal-body">
+        <div class="journal-hero-row">
+          <div class="journal-poster-thumb">
+            <img src="${cur.poster}" alt="${cur.titlePrimary} · ${cur.titleSecondary}">
+          </div>
+          <div class="journal-hero-info">
+            <div class="journal-top-bar">
+              <span class="cinema-cat-badge cat-${cur.category}">${curCatLabel}</span>
+              <span class="journal-index">${posText}</span>
+            </div>
+            <div class="journal-title-block">
+              <h3 class="journal-title-primary">${cur.titlePrimary}</h3>
+              <p class="journal-title-secondary">${cur.titleSecondary}</p>
+            </div>
+            <span class="journal-year-pill">${cur.year} · ${cur.formatMeta}</span>
+          </div>
+        </div>
+
+        <div class="journal-credits">
+          <div class="journal-credit-item">
+            <span class="journal-credit-label">${cur.creatorRole}</span>
+            <span class="journal-credit-value">${cur.creator}</span>
+          </div>
+          <div class="journal-credit-item">
+            <span class="journal-credit-label">${originHeading}</span>
+            <span class="journal-credit-value">${cur.origin}</span>
+          </div>
+        </div>
+
+        <div class="journal-review-section">
+          <span class="journal-note-label">${cinema.noteLabel}</span>
+          <p class="journal-review-box">${cur.review}</p>
+        </div>
+
+        <div class="journal-tags">
+          ${cur.tags.map((t) => `<span class="journal-vibe-tag"># ${t}</span>`).join("")}
+        </div>
+
+        <div class="journal-footer">
+          <span class="journal-stamp">TICKET ${cur.ticketCode} · ${cur.year}</span>
+          <div class="journal-nav-btns">
+            <button class="journal-nav-btn" type="button" data-cinema-nav="-1" ${navDisabled}>← ${cinema.prevBtn}</button>
+            <button class="journal-nav-btn" type="button" data-cinema-nav="1" ${navDisabled}>${cinema.nextBtn} →</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    if (viewportEl) viewportEl.classList.toggle("is-single", isSingle);
+    trackEl.classList.toggle("is-single", isSingle);
+    syncCinemaReelControls();
+    startReelAnimation();
+  }
+
   // ---------- Character Keynote Spotlight Modal ----------
   function animateTrophyNumbers(container) {
     if (REDUCED_MOTION) return;
@@ -897,6 +1224,54 @@
       return;
     }
 
+    const passionTabBtn = e.target.closest("[data-passion-tab]");
+    if (passionTabBtn) {
+      const nextTab = passionTabBtn.dataset.passionTab;
+      if (nextTab && nextTab !== state.activePassionTab) {
+        playSoftTapSound();
+        state.activePassionTab = nextTab;
+        syncPassionTabUI();
+      }
+      return;
+    }
+
+    const cinemaFilterBtn = e.target.closest("[data-cinema-filter]");
+    if (cinemaFilterBtn) {
+      const nextFilter = cinemaFilterBtn.dataset.cinemaFilter;
+      if (nextFilter && nextFilter !== state.activeCinemaFilter) {
+        playSoftTapSound();
+        state.activeCinemaFilter = nextFilter;
+        renderCinemaShelf();
+      }
+      return;
+    }
+
+    const cinemaStubBtn = e.target.closest("[data-cinema-id]");
+    if (cinemaStubBtn) {
+      const nextId = cinemaStubBtn.dataset.cinemaId;
+      if (nextId) {
+        playSoftTapSound();
+        state.activeCinemaId = nextId;
+        renderCinemaShelf();
+      }
+      return;
+    }
+
+    const cinemaNavBtn = e.target.closest("[data-cinema-nav]");
+    if (cinemaNavBtn && !cinemaNavBtn.disabled) {
+      const delta = Number(cinemaNavBtn.dataset.cinemaNav);
+      const cinema = DATA[state.lang].passion && DATA[state.lang].passion.cinema;
+      const filtered = getFilteredCinemaItems(cinema);
+      if (filtered.length > 1) {
+        const curIdx = Math.max(0, filtered.findIndex((it) => it.id === state.activeCinemaId));
+        const nextIdx = (curIdx + delta + filtered.length) % filtered.length;
+        state.activeCinemaId = filtered[nextIdx].id;
+        playSoftTapSound();
+        renderCinemaShelf();
+      }
+      return;
+    }
+
     const vinylRetractBtn = e.target.closest("[data-vinyl-retract]");
     if (vinylRetractBtn) {
       playVinylRetractSound();
@@ -954,6 +1329,26 @@
   document.getElementById("backResumeBtn").addEventListener("click", openResumeModal);
   document.getElementById("printResumeBtn").addEventListener("click", () => window.print());
 
+  const reelToggle = document.getElementById("cinemaReelToggle");
+  if (reelToggle) {
+    reelToggle.addEventListener("click", () => {
+      if (reelToggle.disabled) return;
+      playSoftTapSound();
+      state.cinemaReelPlaying = !state.cinemaReelPlaying;
+      syncCinemaReelControls();
+    });
+  }
+
+  const reelViewport = document.getElementById("cinemaReelViewport");
+  if (reelViewport) {
+    reelViewport.addEventListener("pointerenter", () => { reelHovering = true; });
+    reelViewport.addEventListener("pointerleave", () => { reelHovering = false; reelLastTs = 0; });
+  }
+
+  window.addEventListener("resize", () => {
+    if (state.activePassionTab === "cinema") startReelAnimation();
+  });
+
   document.getElementById("copyEmailBtn").addEventListener("click", async () => {
     playSoftTapSound();
     try {
@@ -968,6 +1363,28 @@
     }
     showToast(DATA[state.lang].back.copied);
   });
+
+  const passionTabsWrap = document.getElementById("passionBookmarkTabs");
+  if (passionTabsWrap) {
+    passionTabsWrap.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight" && e.key !== "Home" && e.key !== "End") return;
+      e.preventDefault();
+      e.stopPropagation();
+      const order = ["vinyl", "cinema"];
+      const curIdx = order.indexOf(state.activePassionTab);
+      let nextTab = state.activePassionTab;
+      if (e.key === "Home") nextTab = order[0];
+      else if (e.key === "End") nextTab = order[order.length - 1];
+      else nextTab = order[(curIdx + (e.key === "ArrowRight" ? 1 : -1) + order.length) % order.length];
+      if (nextTab !== state.activePassionTab) {
+        playSoftTapSound();
+        state.activePassionTab = nextTab;
+        syncPassionTabUI();
+      }
+      const nextBtn = passionTabsWrap.querySelector(`[data-passion-tab="${nextTab}"]`);
+      if (nextBtn) nextBtn.focus();
+    });
+  }
 
   document.addEventListener("keydown", (e) => {
     const modalOpen =
@@ -989,9 +1406,45 @@
       return;
     }
     if (modalOpen) return;
+    if (e.target && e.target.closest("#passionBookmarkTabs, #cinemaFilters")) return;
     if (e.key === "ArrowRight") goToPage(state.page + 1);
     if (e.key === "ArrowLeft") goToPage(state.page - 1);
   });
+
+  // One wheel tick = instant jump to the next/previous page (desktop only)
+  (function setupPageWheel() {
+    if (!window.matchMedia("(min-width: 901px)").matches) return;
+    let lockUntil = 0;
+    const nestedCanScroll = (startEl, deltaY) => {
+      const down = deltaY > 0;
+      let el = startEl;
+      while (el && el.nodeType === 1 && el !== document.body && el !== document.documentElement) {
+        const cs = getComputedStyle(el);
+        const oy = cs.overflowY;
+        if (oy === "auto" || oy === "scroll" || oy === "overlay") {
+          if (down && el.scrollTop + el.clientHeight < el.scrollHeight - 1) return true;
+          if (!down && el.scrollTop > 1) return true;
+        }
+        el = el.parentElement;
+      }
+      return false;
+    };
+    window.addEventListener("wheel", (e) => {
+      const modalOpen =
+        !document.getElementById("spotlightModal").hidden ||
+        !document.getElementById("projectModal").hidden ||
+        !document.getElementById("resumeModal").hidden;
+      if (modalOpen) return;
+      if (REDUCED_MOTION) return;
+      if (Math.abs(e.deltaY) < 4) return;
+      if (nestedCanScroll(e.target, e.deltaY)) return;
+      const now = performance.now();
+      if (now < lockUntil) return;
+      e.preventDefault();
+      lockUntil = now + 700;
+      goToPage(state.page + (e.deltaY > 0 ? 1 : -1), false);
+    }, { passive: false });
+  })();
 
   // ---------- Pure Minimal Stroke-by-Stroke Handwritten Opening ----------
   function runCinematicIntro() {
